@@ -1,5 +1,3 @@
-# Home
-
 Welcome to the MIND Diet Tracker Wiki! This wiki provides detailed documentation for the MIND Diet Tracker Progressive Web App.
 
 ## Quick Navigation
