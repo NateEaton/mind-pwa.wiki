@@ -1,31 +1,15 @@
-## Getting Started
+# User Guide
 
-### Installation as a PWA
+This guide explains how to use the MIND Diet Tracker app to monitor your adherence to the MIND Diet principles.
 
-The MIND Diet Tracker is a Progressive Web App (PWA), which means you can use it directly in your browser or install it on your device for offline use:
+## App Navigation
 
-1. **Browser Access**: 
-   - Open any modern web browser
-   - Navigate to [app URL]
-   - Start using the app immediately
+The app has four main areas accessible via the navigation bar:
 
-2. **Install on Mobile Device**:
-   - Open the app URL in your mobile browser
-   - For iOS: Tap the Share icon, then "Add to Home Screen"
-   - For Android: Tap the menu (⋮), then "Add to Home Screen" or "Install App"
-
-3. **Install on Desktop**:
-   - Open the app URL in Chrome, Edge, or other compatible browser
-   - Look for the install icon in the address bar
-   - Click and follow the prompts to install
-
-### App Navigation
-
-The app has four main views accessible via the navigation bar:
 - **Daily Tracker**: Record your daily food consumption
 - **Weekly**: View your progress toward weekly targets
 - **History**: Browse past weeks' data
-- **Menu**: Access additional options and settings
+- **Menu (⋮)**: Access additional options and settings
 
 ## Daily Tracking
 
@@ -47,6 +31,7 @@ The Daily Tracker view is where you'll record your daily food consumption:
 ### Daily vs. Weekly Foods
 
 The tracker separates items into two categories:
+
 - **Daily Goals**: Foods tracked on a daily basis (shown at top)
 - **Weekly Goals**: Foods with weekly targets (shown below daily items)
 
@@ -86,13 +71,55 @@ The History view allows you to browse your past tracking data:
 - Color coding shows whether you met targets that week
 - Click "Edit This Week's Totals" to make corrections to historical data
 
+## Settings and Configuration
+
+### Accessing Settings
+
+1. Click the Menu button (⋮) in the top navigation bar
+2. Select "Settings" from the menu
+3. The Settings dialog will open with configuration options
+
+### Available Settings
+
+- **Display Settings** - Theme and font size options (coming soon)
+- **Cloud Synchronization** - Enable/disable cloud sync and select providers
+- **Sync Options** - Configure sync behavior (Wi-Fi only mode, etc.)
+
+## Cloud Synchronization
+
+### Enabling Cloud Sync
+
+1. Open the Settings dialog from the Menu (⋮)
+2. In the Cloud Synchronization section, check "Enable cloud sync"
+3. Select your preferred provider (Google Drive or Dropbox)
+4. Click "Connect" to authenticate with your selected provider
+5. Follow the authentication prompts in the popup window
+6. Once authenticated, the status will show "Connected"
+
+### Manual Sync
+
+You can manually trigger synchronization at any time:
+
+1. Open the Settings dialog
+2. Click "Sync Now" button
+3. Alternatively, select "Sync Now" from the main menu
+
+### Sync Status
+
+The sync status is displayed in the Settings dialog:
+
+- **Connected**: Sync is enabled and authenticated
+- **Not connected**: Authentication required
+- **Syncing...**: Sync is currently in progress
+- **Offline**: Device is not connected to the internet
+
 ## Data Management
 
 ### Exporting Data
 
 To back up your data or transfer to another device:
 
-1. Click the Menu button (☰)
+1. Click the Menu button (⋮)
 2. Select "Export Data"
 3. The app will generate a JSON file that downloads to your device
 4. Save this file in a secure location
@@ -101,10 +128,34 @@ To back up your data or transfer to another device:
 
 To restore data from a backup:
 
-1. Click the Menu button (☰)
+1. Click the Menu button (⋮)
 2. Select "Import Data"
 3. Browse to the previously exported JSON file
 4. Confirm the import when prompted
 5. Your data will be restored
 
-**Note**: Importing data will replace all current data in the app.
+The app intelligently handles different import scenarios:
+
+- **Same day**: Replaces all current data with imported data
+- **Same week**: Updates current week with imported data, preserving daily values
+- **Past week**: Adds historical data while preserving current tracking
+
+## Troubleshooting
+
+### Data Not Syncing
+
+If your data isn't syncing between devices:
+
+1. Check your internet connection
+2. Verify sync is enabled in Settings
+3. Check authentication status (may need to reconnect)
+4. Try manual sync using the "Sync Now" button
+5. Check that both devices are using the same cloud provider
+
+### Lost Data Recovery
+
+If you lose data due to browser clearing or device switching:
+
+1. If cloud sync was enabled, open the app on a new device to recover data
+2. If you have a manual export, use the Import Data feature
+3. Check the History view to see if previous weeks are still available
