@@ -1,4 +1,4 @@
-# Features
+## Understanding the MIND Diet Tracker
 
 The MIND Diet Tracker is designed to make tracking your adherence to the MIND Diet simple and effective. This page outlines the key features and functionality of the application.
 

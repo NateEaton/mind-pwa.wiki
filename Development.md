@@ -1,4 +1,4 @@
-# Development
+## To Contribute or Modify this Application
 
 This page provides information for developers who want to contribute to the MIND Diet Tracker PWA.
 

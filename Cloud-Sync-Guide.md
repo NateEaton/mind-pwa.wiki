@@ -1,4 +1,4 @@
-# Cloud Synchronization Guide
+## Using the Cloud for Cross-device Synchronization
 
 The MIND Diet Tracker PWA supports optional cloud synchronization to keep your data consistent across multiple devices. This guide explains how to set up and use this feature.
 

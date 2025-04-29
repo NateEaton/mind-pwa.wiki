@@ -1,4 +1,4 @@
-# Technical Documentation
+## Overview of Technology
 
 This document provides technical details about the MIND Diet Tracker PWA for developers who want to understand, modify, or extend the application.
 

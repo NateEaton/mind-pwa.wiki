@@ -1,4 +1,4 @@
-# User Guide
+## Using the Application
 
 This guide explains how to use the MIND Diet Tracker app to monitor your adherence to the MIND Diet principles.
 
