@@ -32,29 +32,59 @@ As a Progressive Web App (PWA), the MIND Diet Tracker works without an internet 
 
 ## Color Coding System
 
-The MIND Diet Tracker uses a consistent color coding system to help you quickly assess your progress:
+The MIND Diet Tracker uses color coding to help you quickly assess your progress. The color coding behaves differently in the Weekly Summary view versus the History view:
 
-### For Positive Target Foods (foods to consume)
+### Weekly Summary View (Current Week)
 
-| Status | Color                                   | Meaning                            |
-| ------ | --------------------------------------- | ---------------------------------- |
-| Green  | Green background with green left border | Target met or exceeded             |
-| White  | White background                        | In progress, not yet met target    |
-| Red    | Red background with red left border     | Weekly period over, target not met |
+In the Weekly Summary view for the current week in progress:
 
-### For Limited Foods (foods to restrict)
+#### For Positive Target Foods (foods to consume)
+| Status | Color | Meaning |
+|--------|-------|---------|
+| Green | Green background with green left border | Target met or exceeded |
+| White | White background | In progress, below target |
 
-| Status | Color                                     | Meaning                     |
-| ------ | ----------------------------------------- | --------------------------- |
-| Green  | Green background with green left border   | Below limit (good)          |
-| Yellow | Yellow background with yellow left border | Approaching limit (caution) |
-| Red    | Red background with red left border       | Exceeded limit (warning)    |
+#### For Limited Foods (foods to restrict)
+| Status | Color | Meaning |
+|--------|-------|---------|
+| White | White background | Two or more servings below limit (good) |
+| Yellow | Yellow background with yellow left border | One serving below or at limit (caution) |
+| Red | Red background with red left border | Exceeded limit (warning) |
+
+In the current week view, items remain white until they reach their target (positive foods) or approach/exceed their limit (limited foods).
+
+### History View (Completed Weeks)
+
+In the History view for completed weeks:
+
+#### For Positive Target Foods (foods to consume)
+| Status | Color | Meaning |
+|--------|-------|---------|
+| Green | Green background with green left border | Target was met or exceeded |
+| Red | Red background with red left border | Week ended, target not met |
+
+#### For Limited Foods (foods to restrict)
+| Status | Color | Meaning |
+|--------|-------|---------|
+| Green | Green background with green left border | Stayed below limit (good) |
+| Yellow | Yellow background with yellow left border | Approached limit but didn't exceed |
+| Red | Red background with red left border | Exceeded limit (warning) |
+
+### Color Assignment Rules
 
 The app assigns colors based on your progress toward targets:
 
-- Positive foods turn green when you meet their minimum target
-- Limited foods stay green while below limit, turn yellow when approaching limit (>75%), and red when exceeding limit
+* **Positive foods**:
+  * Start as white in the current week view
+  * Turn green when you meet or exceed their minimum target
+  * Show as red in history view if the target wasn't met by the end of the week
 
+* **Limited foods**:
+  * Start as white in the current week view
+  * Stay green while below limit in history week view
+  * Turn yellow when one serving away from the limit
+  * Turn red when exceeding the limit
+  
 ## Automatic Resets and Archiving
 
 ### Daily Reset
