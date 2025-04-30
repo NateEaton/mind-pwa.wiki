@@ -32,8 +32,8 @@ The Daily Tracker view is where you'll record your daily food consumption:
 
 The tracker separates items into two categories:
 
-- **Daily Goals**: Foods tracked on a daily basis (shown at top)
-- **Weekly Goals**: Foods with weekly targets (shown below daily items)
+- **Daily Goals**: Foods with daily targets or limits (shown at top)
+- **Weekly Goals**: Foods with weekly targets or limits (shown below daily items)
 
 ## Weekly Summary
 
@@ -43,9 +43,10 @@ The Weekly view shows your progress toward all food group targets:
 
 - Each food item shows current servings and target
 - Color coding indicates your progress:
-  - **Green**: Target met or limit respected
-  - **Yellow**: Approaching but not yet meeting target (or approaching limit)
-  - **Red**: Target not met or limit exceeded
+  - **White**: In progress, below target/limit
+  - **Green**: Target met or exceeded
+  - **Yellow**: Approaching limit
+  - **Red**: Limit exceeded
 
 ### Editing Weekly Totals
 
@@ -68,7 +69,10 @@ The History view allows you to browse your past tracking data:
 ### Viewing Historical Data
 
 - Past weeks display using the same format as Weekly Summary
-- Color coding shows whether you met targets that week
+- Color coding shows how you did against targets and limits that week
+  - **Green**: Target met or exceeded, or below limit
+  - **Yellow**: Approached limit
+  - **Red**: Target not met or limit exceeded
 - Click "Edit This Week's Totals" to make corrections to historical data
 
 ## Settings and Configuration

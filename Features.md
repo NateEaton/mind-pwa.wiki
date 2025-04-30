@@ -91,8 +91,7 @@ The app assigns colors based on your progress toward targets:
 
 The app automatically resets daily counters at midnight local time:
 
-- Daily food counts return to zero
-- Previous day's data gets added to weekly totals
+- Daily food counts return to zero (previous day's counts already in weekly totals)
 - No action required from the user
 
 ### Weekly Archiving
