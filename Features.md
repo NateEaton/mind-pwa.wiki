@@ -41,8 +41,8 @@ In the Weekly Summary view for the current week in progress:
 #### For Positive Target Foods (foods to consume)
 | Status | Color | Meaning |
 |--------|-------|---------|
-| Green | Green background with green left border | Target met or exceeded |
 | White | White background | In progress, below target |
+| Green | Green background with green left border | Target met or exceeded |
 
 #### For Limited Foods (foods to restrict)
 | Status | Color | Meaning |
