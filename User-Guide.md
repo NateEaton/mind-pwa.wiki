@@ -75,6 +75,17 @@ The History view allows you to browse your past tracking data:
   - **Red**: Target not met or limit exceeded
 - Click "Edit This Week's Totals" to make corrections to historical data
 
+## Menu
+
+### Menu Options
+
+- Export Data - Create a backup of your tracking data
+- Import Data - Restore data from a previous backup
+- Settings - Configure application options
+- Sync Now - Manually trigger cloud synchronization (when enabled)
+- User Guide - Opens this documentation for reference
+- About - View application version and developer information
+
 ## Settings and Configuration
 
 ### Accessing Settings
