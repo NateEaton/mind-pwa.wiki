@@ -248,21 +248,38 @@ To add a new cloud provider:
 
 3. Add UI elements to select the new provider in Settings
 
-## Testing Utilities
 
-The application includes developer testing tools:
+## Developer Utilities
 
-### Test Date Mode
+The application includes several tools for testing date transitions and inspecting sync state during development.
 
-Override system date for testing day/week transitions:
+### Developer Mode
 
-1. Access via About dialog
-2. Set test date
-3. App will use this date instead of system date
+Enabling Developer Mode unlocks a set of tools in the About dialog:
 
-### Test Data Generation
+- **Test Date Override**: Simulate any calendar date (for daily/weekly reset logic)
+- **Cloud File Tools**:
+  - List files synced to the cloud
+  - Delete files remotely for clean-state testing
+- **Debug Info**: Display current test date, sync status, and local/remote file IDs
 
-For testing various scenarios without waiting for real-time transitions.
+Developer Mode can be toggled manually by setting:
+
+```javascript
+localStorage.setItem('devMode', true);
+```
+
+Or via an in-app toggle in the About dialog (if implemented).
+
+### Date Override Logic
+
+When a test date is set:
+- It replaces `new Date()` in logic for state updates
+- It does **not** override browser/system date globally—only within app logic
+- Triggers normal daily/weekly reset handling
+
+This ensures predictable and repeatable testing scenarios.
+
 
 ## Performance Considerations
 

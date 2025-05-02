@@ -32,7 +32,22 @@ As a Progressive Web App (PWA), the MIND Diet Tracker works without an internet 
 
 ## Color Coding System
 
-The MIND Diet Tracker uses color coding to help you quickly assess your progress. The color coding behaves differently in the Weekly Summary view versus the History view:
+The MIND Diet Tracker uses color coding to help you quickly assess your progress. The color coding behaves differently in each view:
+
+## Daily Tracker View
+
+In the Daily Tracker view, each food group item displays a weekly count badge that shows your progress, a small circular badge with the current weekly total. These badges are color-coded to provide at-a-glance feedback:
+
+| Status | Badge Color | Meaning |
+|--------|-------------|---------|
+| Standard | Light Green | Default state; tracking in progress |
+| Target Met | Dark Green | For positive foods: weekly target has been met or exceeded |
+| Near Limit | Yellow/Orange | For limit foods: within 1 serving of reaching the limit |
+| Limit Exceeded | Red | For limit foods: the recommended limit has been exceeded |
+
+The badge colors update immediately as you increment or decrement the daily counts, helping you stay aware of your weekly progress while making daily entries.
+
+Note that the color of the badge is dynamically calculated based on your current progress and the day of the week - for example, if a food item has a weekly target of 7 servings (1 per day), the badge will turn green once you've reached the prorated target for the current day (e.g., 3 servings by Wednesday).
 
 ### Weekly Summary View (Current Week)
 

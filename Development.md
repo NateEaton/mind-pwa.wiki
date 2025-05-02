@@ -128,32 +128,51 @@ node scripts/generateConfig.js
    - Create a PR to merge your feature branch
    - Include a description of changes and testing performed
 
-## Testing Features
 
-### Test Date Mode
+## Developer Tools & Testing Features
 
-Test day/week transitions without waiting for actual date changes:
+The MIND Diet Tracker includes tools to help developers test and debug behavior under various conditions. These tools are accessible via the "About" dialog and can be toggled using **Developer Mode**.
 
-1. Open the "About" dialog from the menu
-2. Find the "Developer Controls" section
-3. Set a test date and click "Apply"
-4. The app will use this date instead of the system date
+### Enabling Developer Mode
+
+To expose developer features in the About dialog:
+
+1. Open the app in development or staging mode.
+2. Toggle the **"Enable Developer Mode"** switch in the About dialog (if hidden, enable via `localStorage.setItem('devMode', true)`).
+
+With Developer Mode active, you'll see extra utilities for time manipulation, cloud file management, and debug info.
+
+### Test Date Override
+
+Simulate future/past days or weeks for validating app behavior:
+
+1. Go to the **About** dialog → **Developer Controls**
+2. Set a custom test date and apply
+3. The app will use this date instead of the system date
+4. Reset to the actual date by clearing the override
+
+This is especially useful for validating:
+- Day/week transitions
+- Reset logic and archival behavior
+- Visualizations for edge cases
 
 ### Cloud Sync Testing
 
-To test cloud synchronization:
+To validate synchronization:
 
-1. Configure cloud provider credentials
-2. Use different browsers or devices to test sync
-3. Use incognito/private browsing window as a second device
-4. Testing sequence:
-   - Make changes on device 1
-   - Sync device 1
-   - Open app on device 2
-   - Verify data appears on device 2
-   - Make different changes on device 2
-   - Sync device 2
-   - Verify merged changes on both devices
+1. Set up provider credentials in `config.js`
+2. Use multiple devices or private/incognito windows
+3. Make edits, sync, then verify sync behavior across sessions
+4. Use developer file tools (see below) to clear or inspect stored cloud files
+
+### Cloud File Tools (Developer Only)
+
+When in Developer Mode, the About dialog includes buttons for:
+- **List Cloud Files**: Shows synced file metadata
+- **Delete Cloud Files**: Clears remote data (use with caution)
+
+These tools help ensure proper state resets between tests and troubleshoot sync issues.
+
 
 ## Common Development Tasks
 
@@ -230,6 +249,13 @@ To debug state changes:
 - Add console logs in stateManager's dispatcher
 - Use browser devtools to monitor localStorage
 - Add a Redux DevTools-like state monitor (optional enhancement)
+
+### Using Developer Mode to Aid Debugging
+
+- Toggle test dates to explore edge cases (e.g., skipped weeks)
+- Use cloud file deletion to reset server-side state between test runs
+- Examine sync metadata directly via the console or cloud debug output
+- If syncing issues arise, add `debug: true` to `CloudSyncManager` instantiation
 
 ### Cloud Sync Issues
 
