@@ -38,12 +38,12 @@ The MIND Diet Tracker uses color coding to help you quickly assess your progress
 
 In the Daily Tracker view, each food group item displays a weekly count badge that shows your progress, a small circular badge with the current weekly total. These badges are color-coded to provide at-a-glance feedback:
 
-| Status | Badge Color | Meaning |
-|--------|-------------|---------|
-| Standard | Light Green | Default state; tracking in progress |
-| Target Met | Dark Green | For positive foods: weekly target has been met or exceeded |
-| Near Limit | Yellow/Orange | For limit foods: within 1 serving of reaching the limit |
-| Limit Exceeded | Red | For limit foods: the recommended limit has been exceeded |
+| Status | Badge Color | Target/Limit | Meaning |
+|--------|-------------|:------------:|---------|
+| In Progress | Light Green | ✅ 🚫 | Default state |
+| Target Met | Dark Green | ✅ | Weekly target has been met or exceeded |
+| Near Limit | Yellow/Orange | 🚫 | Within 1 serving of reaching the limit |
+| Limit Exceeded | Red | 🚫 | The recommended limit has been exceeded |
 
 The badge colors update immediately as you increment or decrement the daily counts, helping you stay aware of your weekly progress while making daily entries.
 
@@ -53,18 +53,18 @@ Note that the color of the badge is dynamically calculated based on your current
 
 In the Weekly Summary view for the current week in progress:
 
-#### For Positive Target Foods (foods to consume)
+#### ✅ For Positive Target Foods (foods to consume)
 | Status | Color | Meaning |
 |--------|-------|---------|
-| White | White background | In progress, below target |
-| Green | Green background with green left border | Target met or exceeded |
+| In Progress | White | Below target |
+| Target Met | Green | Target met or exceeded |
 
-#### For Limited Foods (foods to restrict)
+#### 🚫 For Limited Foods (foods to restrict)
 | Status | Color | Meaning |
 |--------|-------|---------|
-| White | White background | Two or more servings below limit (good) |
-| Yellow | Yellow background with yellow left border | One serving below or at limit (caution) |
-| Red | Red background with red left border | Exceeded limit (warning) |
+| In Progress | White | Two or more servings below limit (good) |
+| Near Limit | Yellow | One serving below or at limit (caution) |
+| Limit Exceeded | Red | Exceeded limit (warning) |
 
 In the current week view, items remain white until they reach their target (positive foods) or approach/exceed their limit (limited foods).
 
@@ -72,37 +72,18 @@ In the current week view, items remain white until they reach their target (posi
 
 In the History view for completed weeks:
 
-#### For Positive Target Foods (foods to consume)
+#### ✅ For Positive Target Foods (foods to consume)
 | Status | Color | Meaning |
 |--------|-------|---------|
-| Green | Green background with green left border | Target was met or exceeded |
-| Red | Red background with red left border | Week ended, target not met |
-
-#### For Limited Foods (foods to restrict)
-| Status | Color | Meaning |
-|--------|-------|---------|
-| Green | Green background with green left border | Stayed below limit (good) |
-| Yellow | Yellow background with yellow left border | Approached limit but didn't exceed |
-| Red | Red background with red left border | Exceeded limit (warning) |
-
-
-### Color Assignment Rules
-
-Color coding in the MIND Diet Tracker gives you quick visual cues about your progress. The exact logic depends on the view, but the meanings are consistent:
-
-#### ✅ For Positive Foods (foods to eat regularly)
-- **Light Green (Daily badges)**: You’re on track for the week, based on a prorated daily target.
-- **Dark Green (Daily badges)**: You’ve met or exceeded the weekly target.
-- **White (Weekly view)**: You’re still below the weekly target.
-- **Green (Weekly/History)**: Target met or exceeded.
-- **Red (History)**: Week ended and target wasn’t met.
+| Target Met | Green | Target was met or exceeded |
+| Target Not Met | Red | Target not met for the week |
 
 #### 🚫 For Limited Foods (foods to restrict)
-- **Gray/White (All views)**: Well below limit—no concern.
-- **Yellow/Orange (Daily badges & Weekly)**: Nearing limit (within one serving).
-- **Red (All views)**: Limit exceeded.
-
-> 📅 In the daily view, badge color considers both your current progress and the day of the week. For example, by Wednesday, you'd ideally be ~3/7 of the way to your weekly target for foods with daily goals.
+| Status | Color | Meaning |
+|--------|-------|---------|
+| Below Limit | Green | Stayed below limit (good) |
+| Near Limit | Yellow | Approached limit but didn't exceed |
+| Limit Exceeded | Red | Exceeded limit (warning) |
 
 ## Automatic Resets and Archiving
 
