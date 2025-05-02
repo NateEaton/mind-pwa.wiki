@@ -85,21 +85,25 @@ In the History view for completed weeks:
 | Yellow | Yellow background with yellow left border | Approached limit but didn't exceed |
 | Red | Red background with red left border | Exceeded limit (warning) |
 
+
 ### Color Assignment Rules
 
-The app assigns colors based on your progress toward targets:
+Color coding in the MIND Diet Tracker gives you quick visual cues about your progress. The exact logic depends on the view, but the meanings are consistent:
 
-* **Positive foods**:
-  * Start as white in the current week view
-  * Turn green when you meet or exceed their minimum target
-  * Show as red in history view if the target wasn't met by the end of the week
+#### ✅ For Positive Foods (foods to eat regularly)
+- **Light Green (Daily badges)**: You’re on track for the week, based on a prorated daily target.
+- **Dark Green (Daily badges)**: You’ve met or exceeded the weekly target.
+- **White (Weekly view)**: You’re still below the weekly target.
+- **Green (Weekly/History)**: Target met or exceeded.
+- **Red (History)**: Week ended and target wasn’t met.
 
-* **Limited foods**:
-  * Start as white in the current week view
-  * Stay green while below limit in history week view
-  * Turn yellow when one serving away from the limit
-  * Turn red when exceeding the limit
-  
+#### 🚫 For Limited Foods (foods to restrict)
+- **Gray/White (All views)**: Well below limit—no concern.
+- **Yellow/Orange (Daily badges & Weekly)**: Nearing limit (within one serving).
+- **Red (All views)**: Limit exceeded.
+
+> 📅 In the daily view, badge color considers both your current progress and the day of the week. For example, by Wednesday, you'd ideally be ~3/7 of the way to your weekly target for foods with daily goals.
+
 ## Automatic Resets and Archiving
 
 ### Daily Reset
