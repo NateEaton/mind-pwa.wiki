@@ -34,7 +34,7 @@ As a Progressive Web App (PWA), the MIND Diet Tracker works without an internet 
 
 The MIND Diet Tracker uses color coding to help you quickly assess your progress. The color coding behaves differently in each view:
 
-## Daily Tracker View
+### Daily Tracker View
 
 In the Daily Tracker view, each food group item displays a weekly count badge that shows your progress, a small circular badge with the current weekly total. These badges are color-coded to provide at-a-glance feedback:
 
