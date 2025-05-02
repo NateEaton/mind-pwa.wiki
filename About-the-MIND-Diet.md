@@ -22,10 +22,6 @@ The MIND (Mediterranean-DASH Intervention for Neurodegenerative Delay) diet was 
 - **Pastries & Sweets**: Limited servings
 - **Fried & Fast Food**: Less than 1 serving weekly
 
-### Research Background
-
-The diet has shown promising results in observational studies, with research suggesting that even moderate adherence to the MIND diet principles may be associated with reduced risk of Alzheimer's disease and slower cognitive decline. The MIND diet is currently being further evaluated in clinical trials.
-
 ### Serving Size Guidelines
 
 | Food Group | Standard Serving Size |
@@ -39,6 +35,10 @@ The diet has shown promising results in observational studies, with research sug
 | Fish | 3-4 oz cooked |
 | Poultry | 3-4 oz cooked |
 | Wine | 5 oz glass |
+
+### Research Background
+
+The diet has shown promising results in observational studies, with research suggesting that even moderate adherence to the MIND diet principles may be associated with reduced risk of Alzheimer's disease and slower cognitive decline. The MIND diet is currently being further evaluated in clinical trials.
 
 ### Further Reading
 
