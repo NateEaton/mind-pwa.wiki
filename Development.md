@@ -67,6 +67,7 @@ mind-pwa/
 │   └── dropboxProvider.js       # Dropbox implementation
 ├── dataService.js               # Data storage and retrieval
 ├── index.html                   # Main HTML file
+├── logger.js                    # Centralized logging
 ├── manifest.json                # PWA manifest
 ├── pre-commit.example           # Git hook template
 ├── scripts/                     # Development scripts
@@ -131,7 +132,7 @@ node scripts/generateConfig.js
 
 ## Developer Tools & Testing Features
 
-The MIND Diet Tracker includes tools to help developers test and debug behavior under various conditions. These tools are accessible via the "About" dialog and can be toggled using **Developer Mode**.
+The MIND Diet Tracker includes tools to help developers test and debug behavior under various conditions including centralized logging. These tools are accessible via the "About" dialog and can be toggled using **Developer Mode**.
 
 ### Enabling Developer Mode
 
@@ -250,12 +251,34 @@ To debug state changes:
 - Use browser devtools to monitor localStorage
 - Add a Redux DevTools-like state monitor (optional enhancement)
 
-### Using Developer Mode to Aid Debugging
+### Using Developer Tools to Aid Debugging
 
-- Toggle test dates to explore edge cases (e.g., skipped weeks)
-- Use cloud file deletion to reset server-side state between test runs
-- Examine sync metadata directly via the console or cloud debug output
-- If syncing issues arise, add `debug: true` to `CloudSyncManager` instantiation
+- Update the verbosity of logging:
+  - **ERROR**: Critical errors that may cause application malfunction.
+  - **WARN**: Potential issues or non-critical errors.
+  - **INFO**: General application events and status messages. (default if DEV_MODE = false)
+  - **DEBUG**: Detailed debugging information. (default if DEV_MODE = true)
+  - **TRACE**: Fine-grained tracing of code execution.
+- Toggle test dates to explore edge cases (e.g., skipped weeks).
+- Use cloud file deletion to reset server-side state between test runs.
+- Examine sync metadata directly via the console or cloud debug output.
+- If syncing issues arise, add `debug: true` to `CloudSyncManager` instantiation.
+
+### Viewing Log Output
+
+To view application logs:
+
+1. Open browser DevTools
+2. Go to the "Console" tab
+3. All `logger.js` messages will be displayed alongside other console output
+
+### Persisted Logs for Issue Reporting
+
+1.  Enable persist Logs in the logger settings. 
+2. Open browser DevTools
+3. Go to Application tab
+4. Select 'local Storage' section
+5.  Report the application logs for help with any troubleshooting.
 
 ### Cloud Sync Issues
 
