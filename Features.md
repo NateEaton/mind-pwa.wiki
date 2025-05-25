@@ -94,9 +94,9 @@ The app automatically advances to the next day within current week at midnight l
 
 ### Weekly Archiving
 
-At the end of each week (Sunday by default):
+At the start of each week (midnight local time Saturday night / Sunday morning by default):
 
-- Weekly data is automatically archived
+- Weekly data from the previous week is automatically archived
 - A new week begins with zeroed counters
 - Previous week becomes accessible in History view
 
