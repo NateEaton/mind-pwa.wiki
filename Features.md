@@ -4,22 +4,23 @@ The MIND Diet Tracker is designed to make tracking your adherence to the MIND Di
 
 ## Core Features
 
-- **Daily Tracking System**: Easily record your daily servings of each MIND Diet food group
-- **Weekly Summary View**: Monitor your progress toward targets with visual indicators
-- **Historical Data**: Review past weeks to track long-term adherence patterns
-- **Food Information**: Access detailed serving size guidelines for each food group
-- **Edit Functionality**: Modify weekly totals for both current and historical data
-- **Cloud Synchronization**: Keep your data consistent across multiple devices (optional)
-- **Import/Export Tools**: Create backups or transfer data between devices
-- **Offline Capability**: Use all features without an internet connection
+- **Daily Tracking**: Easily record your daily servings of each MIND Diet food group for any day in the current week.  
+- **Date Navigation**: A horizontal navigation bar at the top of the Daily view allows you to select a specific date within the current week.
+- **Weekly Summary**: Monitor your progress toward targets with visual indicators.
+- **Historical Data**: Review past weeks to track long-term adherence patterns.
+- **Edit Historical Daily Details**: Modify daily entries for previous weeks through the History view.
+- **Food Information**: Access serving size guidelines for each food group.
+- **Cloud Synchronization**: Keep your data consistent across multiple devices (optional).
+- **Import/Export Tools**: Create backups or transfer data between devices.
+- **Offline Capability**: Use all features without an internet connection.
+- **Material Design Icons**: Uses Material Design Icons for a cleaner and modern look.
 
 ## Edit Functionality
 
 The app allows you to edit your tracking data:
 
-- **Current week**: Edit weekly totals through the Weekly view
-- **Historical data**: Edit previous weeks through the History view
-- All edits are automatically saved and synchronized (if cloud sync is enabled)
+- **Historical Daily Details**: Modify historical data by going to a prior week in the History View. Use the edit button to launch the editor where you can modify food servings for any day of that week.
+- All saved edits are automatically synchronized if cloud sync is enabled.
 
 ## Offline Functionality
 
@@ -89,10 +90,7 @@ In the History view for completed weeks:
 
 ### Daily Reset
 
-The app automatically resets daily counters at midnight local time:
-
-- Daily food counts return to zero (previous day's counts already in weekly totals)
-- No action required from the user
+The app automatically advances to the next day within current week at midnight local time:
 
 ### Weekly Archiving
 
