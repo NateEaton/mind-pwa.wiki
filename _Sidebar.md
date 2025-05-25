@@ -11,7 +11,6 @@
   - [Edit Functionality](Features#edit-functionality)
   - [Offline Functionality](Features#offline-functionality)
   - [Color Coding System](Features#color-coding-system)
-  - [Daily Tracker View](Features#daily-tracker-view)
   - [Automatic Resets and Archiving](Features#automatic-resets-and-archiving)
   - [Data Storage and Synchronization](Features#data-storage-and-synchronization)
   - [Import/Export Functionality](Features#importexport-functionality)
