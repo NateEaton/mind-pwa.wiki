@@ -13,7 +13,7 @@ The app has four main areas accessible via the navigation bar:
 
 ## Daily View
 
-The Daily tracker view is where you'll record your daily food consumption:
+The Daily view is where you'll record your daily food consumption:
 
 ### Selecting the Date
 
