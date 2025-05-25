@@ -14,6 +14,7 @@ MIND Diet Tracker
 │   ├── stateManager.js - Centralized state management
 │   ├── uiRenderer.js - UI rendering based on application state
 │   ├── appUtils.js - Utility functions
+|   ├── logger.js - Configurable logging 
 │   └── cloudSync.js - Cloud synchronization functionality
 ├── Cloud Provider Implementations
 │   ├── cloudProviders/googleDriveProvider.js - Google Drive implementation
@@ -40,7 +41,11 @@ The application uses a publisher/subscriber pattern for state management:
 {
   currentDayDate: "2025-04-29",            // Current tracking day (YYYY-MM-DD)
   currentWeekStartDate: "2025-04-27",      // Current week start (YYYY-MM-DD)
-  dailyCounts: { "whole_grains": 2, ... }, // Daily food group counts
+  dailyCounts: {                           // Daily food group counts per day
+    "2025-04-27": { "whole_grains": 2, ... },
+    "2025-04-28": { "leafy_greens": 1, ... },
+    ...
+  },
   weeklyCounts: { "whole_grains": 5, ... },// Weekly accumulated counts
   history: [...],                          // Array of past week objects
   currentHistoryIndex: 0,                  // Currently viewed history week
@@ -58,6 +63,7 @@ The application uses a publisher/subscriber pattern for state management:
 The state manager recognizes these primary action types:
 
 - `INITIALIZE_STATE` - Set initial state values
+- `SET_SELECTED_TRACKER_DATE` - Set the date being viewed in the tracker
 - `UPDATE_DAILY_COUNT` - Modify a daily food count
 - `UPDATE_WEEKLY_COUNT` - Modify a weekly food count
 - `RESET_DAILY_COUNTS` - Zero out all daily counts
@@ -93,7 +99,7 @@ Database Structure:
 IndexedDB (MindDietTrackerDB)
 ├── weeklyHistory
 │   ├── Key: weekStartDate (YYYY-MM-DD)
-│   └── Value: {weekStartDate, weekEndDate, totals, targets, metadata}
+│   └── Value: {weekStartDate, weekEndDate, dailyBreakdown, totals, targets, metadata}
 ├── userPreferences
 │   ├── Key: preferenceId
 │   └── Value: {id, value, metadata}
@@ -270,6 +276,57 @@ localStorage.setItem('devMode', true);
 ```
 
 Or via an in-app toggle in the About dialog (if implemented).
+
+### Centralized Logging
+
+The application utilizes a centralized logging system via the `logger.js` module for debugging and tracing events. This system provides configurable log levels, persistent console output, and module-specific configurations.
+
+- **Implementation**
+
+  - The `logger.js` module exports a default logger instance and a `createLogger()` function for module-specific loggers.
+  - Each module should create its own logger instance using `createLogger('moduleName')`.
+  - Consistent log levels are defined as constants in `logger.js` and used throughout the application (ERROR, WARN, INFO, DEBUG, TRACE).
+  - To output a log message, call one of the functions such as `logger.info("message")`, `logger.debug("detail")`, `logger.warn("issue")` or `logger.error("serious issue")`.
+
+- **Log Levels**
+
+  - **ERROR**: Critical errors that may cause application malfunction.
+  - **WARN**: Potential issues or non-critical errors.
+  - **INFO**: General application events and status messages.
+  - **DEBUG**: Detailed debugging information.
+  - **TRACE**: Fine-grained tracing of code execution.
+
+- **Configuration**
+
+  - **Default Level:** The default log level for all modules is determined by the `defaultLevel` configuration.
+  - **Module-Specific Configuration:** You can override the log level for individual modules.
+
+- **Dev Mode Impact**
+
+- In non-production environments (typically development or staging), it's recommended to set the log level to `DEBUG` or `TRACE` to get more information.
+- The `DEV_MODE` setting in `config.js`, if available, may be leveraged to set a higher default for local instances automatically.  However, individual selection in about setting shall overwrite.
+
+- **Controlling Log Level**
+
+- The log level is configurable via About -> Developer Tools and then the dropdown. Note that you must select 'Apply' to persist it to localStorage.
+- **Viewing Log Output**
+
+   To view application logs:
+
+    1. Open browser DevTools.
+    2. Go to the "Console" tab.
+    3. All `logger.js` messages will be displayed alongside other console output.
+
+- **Enabling Persisted Logs**
+
+  For help with debugging any issues, persist the logs and report them.
+  To Report Persisted Logs:
+
+    1. Click persist Logs in the logger settings.
+    2. Open browser DevTools.
+    3. Go to Application tab.
+    4. Select 'Local Storage' section.
+    5. Report the application logs for help with any troubleshooting.
 
 ### Date Override Logic
 
