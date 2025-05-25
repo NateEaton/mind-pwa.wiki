@@ -28,7 +28,8 @@ The Daily view is where you'll record your daily food consumption:
 2. Use the + and - buttons to adjust the count.
    - Alternatively, enter a number directly in the input field.
 3. Counts automatically update in both daily totals and weekly totals.
-4. The weekly totals are shown in color-coded badges to left of the daily totals.
+4. Each food group lists either a target or a limit (per day or per week).
+5. The weekly totals are shown in color-coded badges to left of the daily totals.
      - **Light Green**: In progress, below target/limit
      - **Dark Green**: Target met or exceeded
      - **Yellow**: Approaching limit
@@ -36,10 +37,9 @@ The Daily view is where you'll record your daily food consumption:
 
 ### Viewing Serving Information
 
-1. Each food group lists either a target or a limit (per day or per week).
-2. Tap the ⓘ icon next to any food group name.
-3. A modal will appear with detailed serving size information and examples.
-4. Click the X to close the modal when finished.
+1. Tap the ⓘ icon next to any food group name.
+2. A modal will appear with detailed serving size information and examples.
+3. Click the X to close the modal when finished.
 
 ## Weekly View
 
