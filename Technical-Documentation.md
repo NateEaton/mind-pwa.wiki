@@ -9,48 +9,66 @@ The application follows a modular architecture with these key components:
 ```
 MIND Diet Tracker
 ├── Core Modules
-│   ├── app.js - Main application entry point and controller
-│   ├── dataService.js - Data handling (localStorage and IndexedDB)
-│   ├── stateManager.js - Centralized state management
-│   ├── uiRenderer.js - UI rendering based on application state
-│   ├── appUtils.js - Utility functions
-|   ├── logger.js - Configurable logging 
-│   └── cloudSync.js - Cloud synchronization functionality
+│   ├── app.js                  - Main application entry point and controller
+│   ├── dataService.js          - Data handling (localStorage and IndexedDB)
+│   ├── stateManager.js         - Centralized state management
+│   ├── uiRenderer.js           - UI rendering based on application state
+│   ├── appUtils.js            - Utility functions
+│   ├── logger.js              - Configurable logging 
+│   └── cloudSync.js           - Cloud synchronization functionality
 ├── Cloud Provider Implementations
-│   ├── cloudProviders/googleDriveProvider.js - Google Drive implementation
-│   └── cloudProviders/dropboxProvider.js - Dropbox implementation
+│   ├── cloudProviders/
+│   │   ├── googleDriveProvider.js  - Google Drive implementation
+│   │   └── dropboxProvider.js      - Dropbox implementation
 ├── Web Components
-│   ├── index.html - Main application HTML
-│   └── style.css - Application styling
+│   ├── index.html             - Main application HTML
+│   └── style.css             - Application styling
 └── PWA Components
-    ├── serviceWorker.js - Offline functionality
-    ├── manifest.json - PWA installation configuration
-    └── version.json - Application version information
+    ├── serviceWorker.js       - Offline functionality
+    ├── manifest.json          - PWA installation configuration
+    └── version.json          - Application version information
 ```
 
 ## State Management
 
 The application uses a publisher/subscriber pattern for state management:
 
-- **State storage** - Current state held in memory with persistence to localStorage
-- **Actions** - State modifications occur through defined action types
-- **Subscribers** - UI components subscribe to state changes
+- **State Storage**: Current state held in memory with persistence to localStorage
+- **Actions**: State modifications occur through defined action types
+- **Subscribers**: UI components subscribe to state changes
 
+Example state structure:
 ```javascript
-// Example of state structure
 {
-  currentDayDate: "2025-04-29",            // Current tracking day (YYYY-MM-DD)
-  currentWeekStartDate: "2025-04-27",      // Current week start (YYYY-MM-DD)
-  dailyCounts: {                           // Daily food group counts per day
+  // Current tracking day (YYYY-MM-DD)
+  currentDayDate: "2025-04-29",
+  
+  // Current week start (YYYY-MM-DD)
+  currentWeekStartDate: "2025-04-27",
+  
+  // Daily food group counts per day
+  dailyCounts: {
     "2025-04-27": { "whole_grains": 2, ... },
-    "2025-04-28": { "leafy_greens": 1, ... },
+    "2025-04-28": { "leafy_greens": 1, ... }
+  },
+  
+  // Weekly accumulated counts
+  weeklyCounts: { 
+    "whole_grains": 5,
     ...
   },
-  weeklyCounts: { "whole_grains": 5, ... },// Weekly accumulated counts
-  history: [...],                          // Array of past week objects
-  currentHistoryIndex: 0,                  // Currently viewed history week
-  foodGroups: [...],                       // Food group configuration
-  metadata: {                              // Metadata for sync and state management
+  
+  // Array of past week objects
+  history: [...],
+  
+  // Currently viewed history week
+  currentHistoryIndex: 0,
+  
+  // Food group configuration
+  foodGroups: [...],
+  
+  // Metadata for sync and state management
+  metadata: {
     currentWeekDirty: false,
     historyDirty: false,
     lastModified: 1619712000000
@@ -62,16 +80,18 @@ The application uses a publisher/subscriber pattern for state management:
 
 The state manager recognizes these primary action types:
 
-- `INITIALIZE_STATE` - Set initial state values
-- `SET_SELECTED_TRACKER_DATE` - Set the date being viewed in the tracker
-- `UPDATE_DAILY_COUNT` - Modify a daily food count
-- `UPDATE_WEEKLY_COUNT` - Modify a weekly food count
-- `RESET_DAILY_COUNTS` - Zero out all daily counts
-- `RESET_WEEKLY_COUNTS` - Zero out all weekly counts
-- `SET_CURRENT_DAY` - Update the current day
-- `SET_CURRENT_WEEK` - Update the current week
-- `SET_HISTORY` - Update the history array
-- `UPDATE_METADATA` - Update state metadata (used for sync)
+| Action Type | Description |
+|------------|-------------|
+| `INITIALIZE_STATE` | Set initial state values |
+| `SET_SELECTED_TRACKER_DATE` | Set the date being viewed in the tracker |
+| `UPDATE_DAILY_COUNT` | Modify a daily food count |
+| `UPDATE_WEEKLY_COUNT` | Modify a weekly food count |
+| `RESET_DAILY_COUNTS` | Zero out all daily counts |
+| `RESET_WEEKLY_COUNTS` | Zero out all weekly counts |
+| `SET_CURRENT_DAY` | Update the current day |
+| `SET_CURRENT_WEEK` | Update the current week |
+| `SET_HISTORY` | Update the history array |
+| `UPDATE_METADATA` | Update state metadata (used for sync) |
 
 ## Data Storage
 
@@ -80,7 +100,6 @@ The application uses a combination of storage mechanisms:
 ### localStorage
 
 Used for current state data:
-
 - Current day date and week start date
 - Daily and weekly food counts
 - Metadata flags and timestamps
@@ -88,34 +107,48 @@ Used for current state data:
 ### IndexedDB
 
 Used for storing:
-
 - Historical week data (completed weeks)
 - User preferences
 - Synchronization logs
 
 Database Structure:
-
 ```
 IndexedDB (MindDietTrackerDB)
 ├── weeklyHistory
 │   ├── Key: weekStartDate (YYYY-MM-DD)
-│   └── Value: {weekStartDate, weekEndDate, dailyBreakdown, totals, targets, metadata}
+│   └── Value: {
+│       weekStartDate,
+│       weekEndDate,
+│       dailyBreakdown,
+│       totals,
+│       targets,
+│       metadata
+│     }
 ├── userPreferences
 │   ├── Key: preferenceId
-│   └── Value: {id, value, metadata}
+│   └── Value: {
+│       id,
+│       value,
+│       metadata
+│     }
 └── syncLog
     ├── Key: autoIncrement
-    └── Value: {timestamp, recordType, operation, recordId, data}
+    └── Value: {
+        timestamp,
+        recordType,
+        operation,
+        recordId,
+        data
+      }
 ```
 
 ## Cloud Synchronization
 
-The cloud sync system uses a provider-agnostic architecture with provider-specific implementations:
+The cloud sync system uses a provider-agnostic architecture with provider-specific implementations.
 
 ### CloudSyncManager
 
 Central manager class that coordinates sync operations:
-
 - Manages provider initialization and authentication
 - Determines what data needs synchronization
 - Handles conflict resolution
@@ -125,23 +158,30 @@ Central manager class that coordinates sync operations:
 
 Common interface implemented by all cloud providers:
 
-- `initialize()` - Set up the provider
-- `authenticate()` - Authenticate with the provider
-- `checkAuth()` - Check if authentication is valid
-- `findOrCreateFile(filename)` - Find or create a file in the cloud
-- `downloadFile(fileId)` - Download file content
-- `uploadFile(fileId, content)` - Upload file content
-- `getFileMetadata(fileId)` - Get file metadata (revision info)
+| Method | Description |
+|--------|-------------|
+| `initialize()` | Set up the provider |
+| `authenticate()` | Authenticate with the provider |
+| `checkAuth()` | Check if authentication is valid |
+| `findOrCreateFile(filename)` | Find or create a file in the cloud |
+| `downloadFile(fileId)` | Download file content |
+| `uploadFile(fileId, content)` | Upload file content |
+| `getFileMetadata(fileId)` | Get file metadata (revision info) |
 
 ### Sync Process
 
-1. **Authentication** - Verify credentials with the provider
-2. **Determine Changes** - Check dirty flags in metadata
-3. **Current Week Sync**:
+1. **Authentication**
+   - Verify credentials with the provider
+
+2. **Determine Changes**
+   - Check dirty flags in metadata
+
+3. **Current Week Sync**
    - Download remote data if it exists
    - Merge with local data using conflict resolution rules
    - Upload merged data to the cloud
-4. **History Sync**:
+
+4. **History Sync**
    - Sync the history index first
    - Determine which weeks need syncing
    - Sync each week individually (download or upload)
@@ -150,13 +190,15 @@ Common interface implemented by all cloud providers:
 
 When conflicts occur between local and remote data:
 
-- **Food counts**: Higher value wins
-- **Timestamps**: Most recent change wins
-- **Week transitions**: Resets take precedence over non-resets
+| Scenario | Resolution |
+|----------|------------|
+| Food counts | Higher value wins |
+| Timestamps | Most recent change wins |
+| Week transitions | Resets take precedence |
 
 ## Date Handling
 
-Date management is critical for proper tracking:
+Date management is critical for proper tracking.
 
 ### Day Changes
 
@@ -186,16 +228,14 @@ The app handles multi-day and multi-week absences:
 
 ### Service Worker
 
-The service worker (serviceWorker.js) provides offline capabilities:
-
+The service worker (`serviceWorker.js`) provides offline capabilities:
 - Caches application assets for offline use
 - Intercepts fetch requests to serve cached content
 - Handles cache versioning for updates
 
 ### Web App Manifest
 
-The manifest.json file defines:
-
+The `manifest.json` file defines:
 - App name and description
 - Icons for different device sizes
 - Display mode (standalone)
@@ -252,7 +292,6 @@ To add a new cloud provider:
    }
    ```
 
-3. Add UI elements to select the new provider in Settings
 
 
 ## Developer Utilities
@@ -303,12 +342,12 @@ The application utilizes a centralized logging system via the `logger.js` module
 
 - **Dev Mode Impact**
 
-- In non-production environments (typically development or staging), it's recommended to set the log level to `DEBUG` or `TRACE` to get more information.
-- The `DEV_MODE` setting in `config.js`, if available, may be leveraged to set a higher default for local instances automatically.  However, individual selection in about setting shall overwrite.
+  - In non-production environments (typically development or staging), it's recommended to set the log level to `DEBUG` or `TRACE` to get more information.
+  - The `DEV_MODE` setting in `config.js`, if available, may be leveraged to set a higher default for local instances automatically.  However, individual selection in about setting shall overwrite.
 
 - **Controlling Log Level**
 
-- The log level is configurable via About -> Developer Tools and then the dropdown. Note that you must select 'Apply' to persist it to localStorage.
+  - The log level is configurable via About -> Developer Tools and then the dropdown. Note that you must select 'Apply' to persist it to localStorage.
 - **Viewing Log Output**
 
    To view application logs:

@@ -69,7 +69,7 @@ The History view allows you to browse your past tracking data:
 
 If you need to correct a past entry:
 1. Navigate to the desired week in the History view.
-2. Click "Edit" next to the week’s date.
+2. Click "Edit" next to the week's date.
 3. Select the date you would like to edit.
 4. Use the + and – buttons to make changes to the totals for any given day.
 
@@ -154,20 +154,84 @@ The app intelligently handles different import scenarios:
 
 ## Troubleshooting
 
-### Data Not Syncing
+### Common Issues and Solutions
 
-If your data isn't syncing between devices:
+#### App Installation Issues
 
-1. Check your internet connection.
-2. Verify sync is enabled in Settings.
-3. Check authentication status (may need to reconnect).
-4. Try manual sync using the "Sync Now" button.
-5. Check that both devices are using the same cloud provider.
+1. **Can't Install the App**
+   - Make sure you're using a supported browser (Chrome, Safari, Firefox, Edge)
+   - Check that you have enough storage space on your device
+   - Try clearing your browser cache and reloading the page
+   - On iOS, make sure you're using Safari (other browsers may not support installation)
 
-### Lost Data Recovery
+2. **App Not Working Offline**
+   - Ensure you've opened the app at least once while online
+   - Try closing all browser tabs/windows and reopening the app
+   - If still not working, uninstall and reinstall the app
 
-If you lose data due to browser clearing or device switching:
+#### Data and Tracking Issues
 
-1. If cloud sync was enabled, open the app on a new device to recover data.
-2. If you have a manual export, use the Import Data feature.
-3. Check the History view to see if previous weeks are still available.
+1. **Daily Counts Not Saving**
+   - Check if you're in private/incognito browsing mode (not supported)
+   - Ensure your device has available storage space
+   - Try refreshing the page
+   - If using cloud sync, check your internet connection
+
+2. **Weekly Totals Look Incorrect**
+   - Verify the week start date shown at the top
+   - Check individual daily entries for unexpected values
+   - If numbers seem wrong, try the "Sync Now" option in the menu
+
+#### Cloud Sync Issues
+
+1. **Sync Not Working**
+   - Check your internet connection
+   - Verify you're signed in (check Settings)
+   - Try the "Sync Now" option in the menu
+   - If still not working, try disconnecting and reconnecting your cloud account
+
+2. **Data Missing After Sync**
+   - Check if you're signed in with the correct account
+   - Try manual sync using "Sync Now"
+   - Look in History view for your data
+   - If needed, use the Import feature with your last backup
+
+#### General Performance Issues
+
+1. **App Running Slowly**
+   - Try closing other browser tabs/applications
+   - Clear your browser cache
+   - Check your device's available storage
+   - If installed as an app, try uninstalling and reinstalling
+
+2. **App Freezing or Crashing**
+   - Refresh the page
+   - Check your device's available memory
+   - Try closing and reopening the app
+   - If persistent, uninstall and reinstall the app
+
+### When to Contact Support
+
+If you've tried the solutions above and still have issues:
+
+1. Note exactly what you were doing when the problem occurred
+2. Take screenshots if possible
+3. Note your device type and browser
+4. Email the developer with these details
+
+### Data Recovery Options
+
+If you lose access to your data:
+
+1. **If using cloud sync:**
+   - Sign in on another device
+   - Use "Sync Now" to retrieve your data
+   
+2. **If you have a backup:**
+   - Use the Import feature from the menu
+   - Select your backup file
+   
+3. **If no backup or sync:**
+   - Check the History view
+   - Look for any remaining data in Weekly view
+   - Start fresh if needed
