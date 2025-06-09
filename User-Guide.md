@@ -2,6 +2,40 @@
 
 This guide explains how to use the MIND Diet Tracker app to monitor your adherence to the MIND Diet principles.
 
+## First Time Setup
+
+When you first open the MIND Diet Tracker, you'll be guided through a setup wizard to configure your preferences for the best experience.
+
+### Setup Wizard Steps
+
+The setup wizard will walk you through:
+
+1. **Welcome** - Introduction to the setup process
+2. **First Day of Week** - Choose whether your week starts on Sunday or Monday
+3. **Cloud Sync** - Decide whether to enable cloud synchronization
+4. **Cloud Provider** (if sync enabled) - Choose between Google Drive or Dropbox
+5. **Complete** - Finish setup and start using the app
+
+### First Day of Week Selection
+
+Choose which day you'd like your week to start on:
+- **Sunday** (default) - Traditional week start
+- **Monday** - ISO week standard
+
+**Important:** If you've used this app on other devices, ensure this setting matches to maintain consistent data interpretation across devices.
+
+### Cloud Sync Configuration
+
+During setup, you can choose to:
+- **Enable cloud sync** - Access data across devices with automatic backup
+- **Keep data local only** - Store data only on the current device
+
+If you enable cloud sync, you'll then choose a provider:
+- **Google Drive** - Data stored in your Google Drive AppData folder
+- **Dropbox** - Data stored in your Dropbox app folder
+
+You can always change these settings later from the Settings menu.
+
 ## App Navigation
 
 The app has four main areas accessible via the navigation bar:
@@ -94,8 +128,11 @@ If you need to correct a past entry:
 
 ### Available Settings
 
+- **First Day of Week** - Change which day your week starts on (Sunday or Monday).
 - **Cloud Synchronization** - Enable/disable cloud sync and select providers.
 - **Sync Options** - Configure sync behavior (Wi-Fi only mode, etc.).
+
+**Note:** Many of these settings can be configured during the initial setup wizard when you first use the app.
 
 ## Cloud Synchronization
 

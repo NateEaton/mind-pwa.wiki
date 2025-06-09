@@ -4,6 +4,7 @@ The MIND Diet Tracker is designed to make tracking your adherence to the MIND Di
 
 ## Core Features
 
+- **Setup Wizard**: First-time guided setup for preferences and cloud sync configuration.
 - **Daily Tracking**: Easily record your daily servings of each MIND Diet food group for any day in the current week.  
 - **Date Navigation**: A horizontal navigation bar at the top of the Daily view allows you to select a specific date within the current week.
 - **Weekly Summary**: Monitor your progress toward targets with visual indicators.

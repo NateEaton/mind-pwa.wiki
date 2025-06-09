@@ -10,7 +10,8 @@ As a Progressive Web App (PWA), the MIND Diet Tracker can be used directly in yo
 
 1. Open any modern web browser (Chrome, Firefox, Safari, Edge)
 2. Navigate to the app URL
-3. Start using the app immediately
+3. Complete the first-time setup wizard to configure your preferences
+4. Start using the app immediately
 
 ### Mobile Device Installation
 
@@ -21,6 +22,7 @@ As a Progressive Web App (PWA), the MIND Diet Tracker can be used directly in yo
 3. Scroll down and tap "Add to Home Screen"
 4. Give the app a name (or keep the default) and tap "Add"
 5. The app icon will appear on your home screen
+6. When you first open the app, complete the setup wizard to configure your preferences
 
 #### For Android Devices:
 
@@ -29,6 +31,7 @@ As a Progressive Web App (PWA), the MIND Diet Tracker can be used directly in yo
 3. Tap "Add to Home Screen" or "Install App"
 4. Follow the prompts to complete installation
 5. The app icon will appear on your home screen
+6. When you first open the app, complete the setup wizard to configure your preferences
 
 ### Desktop Installation
 
@@ -37,6 +40,7 @@ As a Progressive Web App (PWA), the MIND Diet Tracker can be used directly in yo
 3. Look for the install icon in the address bar (often appears as a "+" or computer icon)
 4. Click the icon and follow the prompts to install
 5. The app will open in its own window and be available from your Start menu/Applications folder
+6. When you first open the app, complete the setup wizard to configure your preferences
 
 ## Self-Hosting Setup
 

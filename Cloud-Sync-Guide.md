@@ -27,6 +27,21 @@ Currently, the app supports two cloud storage providers:
 
 ## Enabling Cloud Sync
 
+### During First-Time Setup
+
+The easiest way to enable cloud sync is during the initial setup wizard when you first use the app:
+
+1. Open the app for the first time
+2. Complete the setup wizard steps
+3. When prompted about cloud sync, choose "Yes, enable cloud sync"
+4. Select your preferred provider (Google Drive or Dropbox)
+5. Click "Connect" and follow the authentication prompts
+6. Complete the setup wizard
+
+### From Settings (Existing Users)
+
+If you've already completed the initial setup, you can enable cloud sync through Settings:
+
 1. Open the app and click the "Menu" button (⋮) in the top navigation bar
 2. Select "Settings" from the menu
 3. In the Settings dialog, find the "Cloud Synchronization" section
