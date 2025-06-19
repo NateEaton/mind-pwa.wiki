@@ -59,17 +59,7 @@ This page provides information for developers who want to contribute to the MIND
 
 ```
 mind-pwa/
-├── app.js                       # Main application entry point
-├── index.html                   # Main HTML file
-├── style.css                    # Application styles
-├── serviceWorker.js             # PWA service worker
-├── manifest.json                # PWA manifest
-├── version.json                 # Application version information
-├── config.template.js           # Configuration template
-├── pre-commit.example           # Git hook template
-├── scripts/                     # Development scripts
-│   └── generateConfig.js        # Creates config.js from env vars
-├── core/                        # Core application modules
+├── Core Modules (core/)
 │   ├── appManager.js            # Application lifecycle and coordination
 │   ├── dataService.js           # Data storage and retrieval
 │   ├── stateManager.js          # State management
@@ -81,14 +71,14 @@ mind-pwa/
 │   ├── trackingEngine.js        # Date tracking and reset logic
 │   ├── devTools.js             # Developer utilities and debugging
 │   └── logger.js               # Configurable logging system
-├── ui/                          # User interface modules
+├── User Interface (ui/)
 │   ├── renderer.js             # UI rendering based on application state
 │   ├── components.js           # Reusable UI components
 │   └── templates.js            # HTML templates for dynamic content
-├── utils/                       # Utility modules
+├── Utilities (utils/)
 │   ├── appUtils.js             # General application utilities
 │   └── dateUtils.js            # Date manipulation and formatting
-├── cloudSync/                   # Cloud synchronization modules
+├── Cloud Synchronization (cloudSync/)
 │   ├── cloudSync.js            # Main cloud sync manager
 │   ├── changeDetectionService.js - Detects data changes for sync
 │   ├── fileMetadataManager.js  - Manages file metadata for sync
@@ -96,12 +86,27 @@ mind-pwa/
 │   ├── mergeStrategies.js      - Implements merge conflict resolution
 │   ├── syncOperationHandler.js - Handles individual sync operations
 │   └── syncUtils.js            # Cloud sync utility functions
-├── cloudProviders/              # Cloud provider implementations
+├── Cloud Provider Implementations (cloudProviders/)
 │   ├── googleDriveProvider.js  # Google Drive implementation
 │   └── dropboxProvider.js      # Dropbox implementation
-├── icons/                       # PWA icons
-├── screenshots/                 # Application screenshots
-└── wiki/                        # Documentation
+├── Web Components
+│   ├── app.js                  # Main application entry point
+│   ├── index.html              # Main application HTML
+│   └── style.css              # Application styling
+├── PWA Components
+│   ├── serviceWorker.js        # Offline functionality
+│   ├── manifest.json           # PWA installation configuration
+│   └── version.json           # Application version information
+├── Configuration & Build
+│   ├── config.template.js      # Configuration template
+│   ├── package.json            # Node.js package configuration
+│   ├── scripts/                # Development scripts
+│   └── icons/                  # PWA icons
+└── Documentation
+    ├── README.md               # Project overview
+    ├── LICENSE                 # GPL v3 license
+    ├── screenshots/            # Application screenshots
+    └── wiki/                   # Complete documentation
 ```
 
 ## Cloud Providers Configuration
