@@ -8,19 +8,38 @@ The application follows a modular architecture with these key components:
 
 ```
 MIND Diet Tracker
-├── Core Modules
-│   ├── app.js                  - Main application entry point and controller
+├── Core Modules (core/)
+│   ├── appManager.js           - Application lifecycle and coordination
 │   ├── dataService.js          - Data handling (localStorage and IndexedDB)
 │   ├── stateManager.js         - Centralized state management
-│   ├── uiRenderer.js           - UI rendering based on application state
-│   ├── appUtils.js            - Utility functions
-│   ├── logger.js              - Configurable logging 
-│   └── cloudSync.js           - Cloud synchronization functionality
-├── Cloud Provider Implementations
-│   ├── cloudProviders/
-│   │   ├── googleDriveProvider.js  - Google Drive implementation
-│   │   └── dropboxProvider.js      - Dropbox implementation
+│   ├── eventHandlers.js        - Event handling and user interactions
+│   ├── settingsManager.js      - Settings and configuration management
+│   ├── setupWizard.js          - First-time user setup wizard
+│   ├── historyModalManager.js  - Historical data editing functionality
+│   ├── importExportManager.js  - Data import/export operations
+│   ├── trackingEngine.js       - Date tracking and reset logic
+│   ├── devTools.js            - Developer utilities and debugging
+│   └── logger.js              - Configurable logging system
+├── User Interface (ui/)
+│   ├── renderer.js            - UI rendering based on application state
+│   ├── components.js          - Reusable UI components
+│   └── templates.js           - HTML templates for dynamic content
+├── Utilities (utils/)
+│   ├── appUtils.js            - General application utilities
+│   └── dateUtils.js           - Date manipulation and formatting
+├── Cloud Synchronization (cloudSync/)
+│   ├── cloudSync.js           - Main cloud sync manager
+│   ├── changeDetectionService.js - Detects data changes for sync
+│   ├── fileMetadataManager.js - Manages file metadata for sync
+│   ├── mergeCoordinator.js    - Coordinates data merging operations
+│   ├── mergeStrategies.js     - Implements merge conflict resolution
+│   ├── syncOperationHandler.js - Handles individual sync operations
+│   └── syncUtils.js           - Cloud sync utility functions
+├── Cloud Provider Implementations (cloudProviders/)
+│   ├── googleDriveProvider.js - Google Drive implementation
+│   └── dropboxProvider.js     - Dropbox implementation
 ├── Web Components
+│   ├── app.js                 - Main application entry point
 │   ├── index.html             - Main application HTML
 │   └── style.css             - Application styling
 └── PWA Components
@@ -93,6 +112,35 @@ The state manager recognizes these primary action types:
 | `SET_HISTORY` | Update the history array |
 | `UPDATE_METADATA` | Update state metadata (used for sync) |
 
+## Setup Wizard
+
+The application includes a guided setup wizard (`setupWizard.js`) that runs on first use to configure essential preferences:
+
+### Wizard Flow
+
+1. **Welcome Screen** - Introduction and overview
+2. **Week Start Day** - Configure whether weeks start on Sunday or Monday
+3. **Cloud Sync Decision** - Choose whether to enable cloud synchronization
+4. **Provider Selection** - Select Google Drive or Dropbox (if sync enabled)
+5. **Authentication** - Complete OAuth flow for selected provider
+6. **Completion** - Summary and transition to main application
+
+### Implementation Details
+
+- **Modal-based Interface**: Uses a custom modal system with step-by-step navigation
+- **State Persistence**: Each step saves user selections to localStorage
+- **OAuth Integration**: Handles provider-specific authentication flows
+- **Error Recovery**: Graceful handling of authentication failures
+- **Progressive Enhancement**: Wizard can be completed without cloud sync
+
+### Configuration Storage
+
+Wizard selections are stored as user preferences:
+- `firstDayOfWeek`: "sunday" or "monday"
+- `cloudSyncEnabled`: boolean
+- `cloudSyncProvider`: "gdrive" or "dropbox"
+- `initialSetupCompleted`: boolean (marks wizard completion)
+
 ## Data Storage
 
 The application uses a combination of storage mechanisms:
@@ -144,15 +192,53 @@ IndexedDB (MindDietTrackerDB)
 
 ## Cloud Synchronization
 
-The cloud sync system uses a provider-agnostic architecture with provider-specific implementations.
+The cloud sync system uses a modular, provider-agnostic architecture with specialized components for different aspects of synchronization.
 
-### CloudSyncManager
+### Architecture Components
 
-Central manager class that coordinates sync operations:
+#### CloudSyncManager (`cloudSync/cloudSync.js`)
+Central manager class that coordinates all sync operations:
 - Manages provider initialization and authentication
-- Determines what data needs synchronization
-- Handles conflict resolution
-- Manages network constraints
+- Orchestrates the sync process flow
+- Handles network constraints and retry logic
+- Manages auto-sync scheduling
+
+#### Change Detection (`cloudSync/changeDetectionService.js`)
+Detects what data has changed and needs synchronization:
+- Monitors state metadata for dirty flags
+- Tracks file modification timestamps
+- Determines sync priority and scope
+
+#### File Metadata Management (`cloudSync/fileMetadataManager.js`)
+Manages metadata about synced files:
+- Tracks file IDs and revision information
+- Maintains sync timestamps and status
+- Handles metadata persistence and retrieval
+
+#### Merge Coordination (`cloudSync/mergeCoordinator.js`)
+Coordinates the merging of local and remote data:
+- Determines merge strategy based on data type
+- Handles conflict detection and resolution
+- Manages the merge process flow
+
+#### Merge Strategies (`cloudSync/mergeStrategies.js`)
+Implements specific conflict resolution strategies:
+- **Food Counts**: Higher value wins
+- **Timestamps**: Most recent change wins
+- **Week Transitions**: Resets take precedence
+- **Metadata**: Remote metadata preferred for sync state
+
+#### Sync Operations (`cloudSync/syncOperationHandler.js`)
+Handles individual sync operations:
+- File upload and download operations
+- Error handling and retry logic
+- Progress tracking and status updates
+
+#### Sync Utilities (`cloudSync/syncUtils.js`)
+Common utility functions for sync operations:
+- Data serialization and deserialization
+- Validation and sanitization
+- Common sync calculations
 
 ### Provider Interface
 
@@ -168,33 +254,42 @@ Common interface implemented by all cloud providers:
 | `uploadFile(fileId, content)` | Upload file content |
 | `getFileMetadata(fileId)` | Get file metadata (revision info) |
 
-### Sync Process
+### Enhanced Sync Process
 
-1. **Authentication**
-   - Verify credentials with the provider
+1. **Initialization**
+   - Load provider configuration
+   - Check authentication status
+   - Initialize change detection
 
-2. **Determine Changes**
-   - Check dirty flags in metadata
+2. **Change Detection**
+   - Scan local state for dirty flags
+   - Compare with remote metadata
+   - Determine sync scope
 
 3. **Current Week Sync**
    - Download remote data if it exists
-   - Merge with local data using conflict resolution rules
+   - Merge with local data using conflict resolution
    - Upload merged data to the cloud
+   - Update local metadata
 
 4. **History Sync**
    - Sync the history index first
    - Determine which weeks need syncing
-   - Sync each week individually (download or upload)
+   - Sync each week individually
+   - Handle partial sync failures gracefully
 
-### Conflict Resolution Strategy
+5. **Metadata Update**
+   - Update local sync timestamps
+   - Clear dirty flags
+   - Log sync operations
 
-When conflicts occur between local and remote data:
+### Network Constraints
 
-| Scenario | Resolution |
-|----------|------------|
-| Food counts | Higher value wins |
-| Timestamps | Most recent change wins |
-| Week transitions | Resets take precedence |
+The sync system respects network constraints:
+- **Wi-Fi Only Mode**: Optional setting to sync only on Wi-Fi
+- **Connection Monitoring**: Detects network status changes
+- **Retry Logic**: Automatic retry with exponential backoff
+- **Offline Handling**: Queues sync operations when offline
 
 ## Date Handling
 
@@ -270,12 +365,26 @@ To add a new cloud provider:
    // Example: oneDriveProvider.js
    class OneDriveProvider {
      async initialize() {
-       /* ... */
+       /* Initialize provider-specific settings */
      }
      async authenticate() {
-       /* ... */
+       /* Handle OAuth or other authentication */
      }
-     // Implement other required methods
+     async checkAuth() {
+       /* Verify authentication status */
+     }
+     async findOrCreateFile(filename) {
+       /* Find existing file or create new one */
+     }
+     async downloadFile(fileId) {
+       /* Download file content */
+     }
+     async uploadFile(fileId, content) {
+       /* Upload file content */
+     }
+     async getFileMetadata(fileId) {
+       /* Get file metadata for sync */
+     }
    }
    export default OneDriveProvider;
    ```
@@ -283,8 +392,8 @@ To add a new cloud provider:
 2. Update CloudSyncManager to support the new provider:
 
    ```javascript
-   // In cloudSync.js
-   import OneDriveProvider from "./cloudProviders/oneDriveProvider.js";
+   // In cloudSync/cloudSync.js
+   import OneDriveProvider from "../cloudProviders/oneDriveProvider.js";
 
    // In initialize method
    if (providerName === "onedrive") {
@@ -292,7 +401,91 @@ To add a new cloud provider:
    }
    ```
 
+3. Update the settings manager to include the new provider option:
 
+   ```javascript
+   // In core/settingsManager.js
+   // Add provider option to the UI configuration
+   ```
+
+### Adding New UI Components
+
+To add new UI components:
+
+1. Create the component in `ui/components.js`:
+
+   ```javascript
+   export function createNewComponent(data) {
+     // Component creation logic
+   }
+   ```
+
+2. Add the template in `ui/templates.js` if needed:
+
+   ```javascript
+   export const NEW_COMPONENT_TEMPLATE = `
+     <div class="new-component">
+       <!-- Template HTML -->
+     </div>
+   `;
+   ```
+
+3. Integrate with the renderer in `ui/renderer.js`:
+
+   ```javascript
+   import { createNewComponent } from './components.js';
+   
+   // In appropriate render method
+   const component = createNewComponent(data);
+   ```
+
+### Adding New Event Handlers
+
+To add new event handlers:
+
+1. Add the handler to `core/eventHandlers.js`:
+
+   ```javascript
+   class EventHandlers {
+     // ... existing methods ...
+     
+     handleNewEvent(event) {
+       // Event handling logic
+     }
+   }
+   ```
+
+2. Register the event listener in the setup method:
+
+   ```javascript
+   setupEventListeners() {
+     // ... existing listeners ...
+     element.addEventListener('event', this.handleNewEvent.bind(this));
+   }
+   ```
+
+### Adding New Settings
+
+To add new application settings:
+
+1. Add the setting to `core/settingsManager.js`:
+
+   ```javascript
+   // In the settings configuration
+   const settingsConfig = {
+     // ... existing settings ...
+     newSetting: {
+       type: 'boolean', // or 'string', 'number', 'select'
+       default: false,
+       label: 'New Setting',
+       description: 'Description of the setting'
+     }
+   };
+   ```
+
+2. Add the UI elements in the settings template
+
+3. Handle the setting in the appropriate core modules
 
 ## Developer Utilities
 

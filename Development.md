@@ -59,23 +59,49 @@ This page provides information for developers who want to contribute to the MIND
 
 ```
 mind-pwa/
-├── app.js                       # Main application logic
-├── appUtils.js                  # Utility functions
-├── cloudSync.js                 # Cloud sync manager
-├── cloudProviders/              # Provider implementations
-│   ├── googleDriveProvider.js   # Google Drive implementation
-│   └── dropboxProvider.js       # Dropbox implementation
-├── dataService.js               # Data storage and retrieval
+├── app.js                       # Main application entry point
 ├── index.html                   # Main HTML file
-├── logger.js                    # Centralized logging
+├── style.css                    # Application styles
+├── serviceWorker.js             # PWA service worker
 ├── manifest.json                # PWA manifest
+├── version.json                 # Application version information
+├── config.template.js           # Configuration template
 ├── pre-commit.example           # Git hook template
 ├── scripts/                     # Development scripts
 │   └── generateConfig.js        # Creates config.js from env vars
-├── serviceWorker.js             # PWA service worker
-├── stateManager.js              # State management
-├── style.css                    # Application styles
-└── uiRenderer.js                # UI rendering functions
+├── core/                        # Core application modules
+│   ├── appManager.js            # Application lifecycle and coordination
+│   ├── dataService.js           # Data storage and retrieval
+│   ├── stateManager.js          # State management
+│   ├── eventHandlers.js         # Event handling and user interactions
+│   ├── settingsManager.js       # Settings and configuration management
+│   ├── setupWizard.js           # First-time user setup wizard
+│   ├── historyModalManager.js   # Historical data editing functionality
+│   ├── importExportManager.js   # Data import/export operations
+│   ├── trackingEngine.js        # Date tracking and reset logic
+│   ├── devTools.js             # Developer utilities and debugging
+│   └── logger.js               # Configurable logging system
+├── ui/                          # User interface modules
+│   ├── renderer.js             # UI rendering based on application state
+│   ├── components.js           # Reusable UI components
+│   └── templates.js            # HTML templates for dynamic content
+├── utils/                       # Utility modules
+│   ├── appUtils.js             # General application utilities
+│   └── dateUtils.js            # Date manipulation and formatting
+├── cloudSync/                   # Cloud synchronization modules
+│   ├── cloudSync.js            # Main cloud sync manager
+│   ├── changeDetectionService.js - Detects data changes for sync
+│   ├── fileMetadataManager.js  - Manages file metadata for sync
+│   ├── mergeCoordinator.js     - Coordinates data merging operations
+│   ├── mergeStrategies.js      - Implements merge conflict resolution
+│   ├── syncOperationHandler.js - Handles individual sync operations
+│   └── syncUtils.js            # Cloud sync utility functions
+├── cloudProviders/              # Cloud provider implementations
+│   ├── googleDriveProvider.js  # Google Drive implementation
+│   └── dropboxProvider.js      # Dropbox implementation
+├── icons/                       # PWA icons
+├── screenshots/                 # Application screenshots
+└── wiki/                        # Documentation
 ```
 
 ## Cloud Providers Configuration
@@ -220,16 +246,39 @@ These tools help ensure proper state resets between tests and troubleshoot sync 
        return true; // Return authentication status
      }
 
-     // Implement other required methods
+     async checkAuth() {
+       // Check if authentication is valid
+       return true; // Return auth status
+     }
+
+     async findOrCreateFile(filename) {
+       // Find existing file or create new one
+       return { fileId: 'id', exists: false };
+     }
+
+     async downloadFile(fileId) {
+       // Download file content
+       return 'file content';
+     }
+
+     async uploadFile(fileId, content) {
+       // Upload file content
+       return true; // Return success status
+     }
+
+     async getFileMetadata(fileId) {
+       // Get file metadata for sync
+       return { revision: 'rev', modified: Date.now() };
+     }
    }
 
    export default NewProvider;
    ```
 
-2. Add the provider to CloudSyncManager in `cloudSync.js`:
+2. Add the provider to CloudSyncManager in `cloudSync/cloudSync.js`:
 
    ```javascript
-   import NewProvider from "./cloudProviders/newProvider.js";
+   import NewProvider from "../cloudProviders/newProvider.js";
 
    // In initialize method
    if (providerName === "newprovider") {
@@ -237,9 +286,9 @@ These tools help ensure proper state resets between tests and troubleshoot sync 
    }
    ```
 
-3. Update the Settings UI to include the new provider option
+3. Update the Settings UI in `core/settingsManager.js` to include the new provider option
 
-4. Test the new provider implementation
+4. Test the new provider implementation using the developer tools
 
 ## Debugging Tips
 
