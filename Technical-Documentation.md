@@ -8,44 +8,190 @@ The application follows a modular architecture with these key components:
 
 ```
 MIND Diet Tracker
-├── Core Modules (core/)
-│   ├── appManager.js           - Application lifecycle and coordination
-│   ├── dataService.js          - Data handling (localStorage and IndexedDB)
-│   ├── stateManager.js         - Centralized state management
-│   ├── eventHandlers.js        - Event handling and user interactions
-│   ├── settingsManager.js      - Settings and configuration management
-│   ├── setupWizard.js          - First-time user setup wizard
-│   ├── historyModalManager.js  - Historical data editing functionality
-│   ├── importExportManager.js  - Data import/export operations
-│   ├── trackingEngine.js       - Date tracking and reset logic
-│   ├── devTools.js            - Developer utilities and debugging
-│   └── logger.js              - Configurable logging system
-├── User Interface (ui/)
-│   ├── renderer.js            - UI rendering based on application state
-│   ├── components.js          - Reusable UI components
-│   └── templates.js           - HTML templates for dynamic content
-├── Utilities (utils/)
-│   ├── appUtils.js            - General application utilities
-│   └── dateUtils.js           - Date manipulation and formatting
-├── Cloud Synchronization (cloudSync/)
-│   ├── cloudSync.js           - Main cloud sync manager
-│   ├── changeDetectionService.js - Detects data changes for sync
-│   ├── fileMetadataManager.js - Manages file metadata for sync
-│   ├── mergeCoordinator.js    - Coordinates data merging operations
-│   ├── mergeStrategies.js     - Implements merge conflict resolution
-│   ├── syncOperationHandler.js - Handles individual sync operations
-│   └── syncUtils.js           - Cloud sync utility functions
-├── Cloud Provider Implementations (cloudProviders/)
-│   ├── googleDriveProvider.js - Google Drive implementation
-│   └── dropboxProvider.js     - Dropbox implementation
-├── Web Components
-│   ├── app.js                 - Main application entry point
-│   ├── index.html             - Main application HTML
-│   └── style.css             - Application styling
-└── PWA Components
-    ├── serviceWorker.js       - Offline functionality
-    ├── manifest.json          - PWA installation configuration
-    └── version.json          - Application version information
+├── Client (client/)
+│   ├── Core Modules (core/)
+│   │   ├── appManager.js           - Application lifecycle and coordination
+│   │   ├── dataService.js          - Data handling (localStorage and IndexedDB)
+│   │   ├── stateManager.js         - Centralized state management
+│   │   ├── eventHandlers.js        - Event handling and user interactions
+│   │   ├── settingsManager.js      - Settings and configuration management
+│   │   ├── setupWizard.js          - First-time user setup wizard
+│   │   ├── historyModalManager.js  - Historical data editing functionality
+│   │   ├── importExportManager.js  - Data import/export operations
+│   │   ├── trackingEngine.js       - Date tracking and reset logic
+│   │   ├── devTools.js            - Developer utilities and debugging
+│   │   └── logger.js              - Configurable logging system
+│   ├── User Interface (ui/)
+│   │   ├── renderer.js            - UI rendering based on application state
+│   │   ├── components.js          - Reusable UI components
+│   │   └── templates.js           - HTML templates for dynamic content
+│   ├── Utilities (utils/)
+│   │   ├── appUtils.js            - General application utilities
+│   │   └── dateUtils.js           - Date manipulation and formatting
+│   ├── Cloud Synchronization (cloudSync/)
+│   │   ├── cloudSync.js           - Main cloud sync manager
+│   │   ├── changeDetectionService.js - Detects data changes for sync
+│   │   ├── fileMetadataManager.js - Manages file metadata for sync
+│   │   ├── mergeCoordinator.js    - Coordinates data merging operations
+│   │   ├── mergeStrategies.js     - Implements merge conflict resolution
+│   │   ├── syncOperationHandler.js - Handles individual sync operations
+│   │   └── syncUtils.js           - Cloud sync utility functions
+│   ├── Cloud Provider Implementations (cloudProviders/)
+│   │   ├── googleDriveProvider.js - Google Drive implementation
+│   │   └── dropboxProvider.js     - Dropbox implementation
+│   ├── Web Components
+│   │   ├── app.js                 - Main application entry point
+│   │   ├── index.html             - Main application HTML
+│   │   └── style.css             - Application styling
+│   └── PWA Components
+│       ├── serviceWorker.js       - Offline functionality
+│       ├── manifest.json          - PWA installation configuration
+│       └── version.json          - Application version information
+├── Server (server/)
+│   ├── server.js                  - Express.js OAuth server
+│   ├── logger.js                  - Server-side logging
+│   └── package.json               - Server dependencies
+├── Infrastructure
+│   ├── docker-compose.yml         - Docker deployment configuration
+│   ├── nginx/nginx.conf           - Nginx reverse proxy configuration
+│   └── deploy-nas.sh              - Deployment script
+└── Documentation
+    ├── README.md                  - Project overview
+    ├── LICENSE                    - GPL v3 license
+    ├── screenshots/               - Application screenshots
+    └── wiki/                      - Complete documentation
+```
+
+## Build System
+
+### Vite Build Configuration
+
+The client application uses Vite as its build tool for development and production builds.
+
+#### Configuration
+
+The Vite configuration (`client/vite.config.js`) handles:
+
+- **Environment Variable Loading**: Automatically loads environment variables from the project root
+- **Path Resolution**: Configures module resolution for the project structure
+- **Build Optimization**: Optimizes assets for production deployment
+
+#### Environment Variable Handling
+
+Vite provides built-in environment variable support:
+
+- **Client Access**: Variables prefixed with `VITE_` are automatically available to client code
+- **Build-time Replacement**: Environment variables are replaced at build time for security
+- **Configuration Bridge**: `client/src/config.js` makes Vite environment variables available throughout the application
+
+#### Build Process
+
+**Development:**
+```bash
+cd client
+npm run dev  # Starts Vite dev server with hot reload
+```
+
+**Production:**
+```bash
+cd client
+npm run build  # Creates optimized static files in dist/
+```
+
+The build process:
+1. Bundles all JavaScript modules
+2. Optimizes and minifies code
+3. Processes CSS with vendor prefixing
+4. Generates static assets with content hashing
+5. Creates service worker for offline functionality
+
+#### Output Structure
+
+The build generates:
+```
+client/dist/
+├── index.html              # Main HTML file
+├── assets/                 # Optimized assets
+│   ├── app-[hash].js       # Main application bundle
+│   ├── app-[hash].css      # Styles bundle
+│   └── [hash].png          # Optimized images
+└── serviceWorker.js        # Service worker for PWA
+```
+
+## Server-Side Architecture
+
+The application now includes a server-side component for handling OAuth authentication flows. This provides enhanced security and reliability for cloud synchronization.
+
+### OAuth Server (server/server.js)
+
+The Express.js server handles OAuth flows for both Google Drive and Dropbox:
+
+#### Key Features
+
+- **OAuth Endpoints**: `/api/gdrive/auth`, `/api/gdrive/callback`, `/api/dropbox/auth`, `/api/dropbox/callback`
+- **Token Refresh**: `/api/gdrive/refresh`, `/api/dropbox/refresh`
+- **Security**: Sensitive data masking in logs, CORS configuration
+- **Error Handling**: Comprehensive error handling with user-friendly redirects
+
+#### Environment Variables
+
+```bash
+# Required
+APP_BASE_URL=https://yourdomain.com
+
+# Google OAuth
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+
+# Dropbox OAuth
+DROPBOX_CLIENT_ID=your_dropbox_app_key
+DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
+
+# Optional
+PORT=3000
+NODE_ENV=production
+VITE_DEV_MODE=false
+```
+
+#### OAuth Flow Implementation
+
+The server implements standard OAuth 2.0 flows:
+
+1. **Authentication Initiation**: Client redirects to server OAuth endpoint
+2. **Provider Redirect**: Server redirects to cloud provider with proper parameters
+3. **Token Exchange**: Server exchanges authorization code for access and refresh tokens
+4. **Client Return**: Server redirects back to client with tokens for secure storage
+
+### Docker Configuration
+
+The application includes Docker support for easy deployment:
+
+```yaml
+# docker-compose.yml
+services:
+  server:
+    image: node:18-alpine
+    container_name: mind-pwa-server
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - /volume1/projects/mind-pwa/server:/app
+    env_file:
+      - .env
+    command: >
+      sh -c "npm install && npm run start"
+
+  nginx:
+    image: nginx:latest
+    container_name: mind-pwa-nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - /volume1/web/mind-pwa-deploy:/usr/share/nginx/html
+      - /volume1/projects/mind-pwa/nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - server
 ```
 
 ## State Management
@@ -129,7 +275,7 @@ The application includes a guided setup wizard (`setupWizard.js`) that runs on f
 
 - **Modal-based Interface**: Uses a custom modal system with step-by-step navigation
 - **State Persistence**: Each step saves user selections to localStorage
-- **OAuth Integration**: Handles provider-specific authentication flows
+- **OAuth Integration**: Handles provider-specific authentication flows through server
 - **Error Recovery**: Graceful handling of authentication failures
 - **Progressive Enhancement**: Wizard can be completed without cloud sync
 
@@ -151,6 +297,7 @@ Used for current state data:
 - Current day date and week start date
 - Daily and weekly food counts
 - Metadata flags and timestamps
+- OAuth tokens (access and refresh tokens)
 
 ### IndexedDB
 
@@ -354,238 +501,3 @@ To add a new food group, extend the `foodGroups` array in `app.js`:
   description: "Serving info..." // Serving size information
 }
 ```
-
-### Adding New Cloud Providers
-
-To add a new cloud provider:
-
-1. Create a new provider implementation in `cloudProviders/`:
-
-   ```javascript
-   // Example: oneDriveProvider.js
-   class OneDriveProvider {
-     async initialize() {
-       /* Initialize provider-specific settings */
-     }
-     async authenticate() {
-       /* Handle OAuth or other authentication */
-     }
-     async checkAuth() {
-       /* Verify authentication status */
-     }
-     async findOrCreateFile(filename) {
-       /* Find existing file or create new one */
-     }
-     async downloadFile(fileId) {
-       /* Download file content */
-     }
-     async uploadFile(fileId, content) {
-       /* Upload file content */
-     }
-     async getFileMetadata(fileId) {
-       /* Get file metadata for sync */
-     }
-   }
-   export default OneDriveProvider;
-   ```
-
-2. Update CloudSyncManager to support the new provider:
-
-   ```javascript
-   // In cloudSync/cloudSync.js
-   import OneDriveProvider from "../cloudProviders/oneDriveProvider.js";
-
-   // In initialize method
-   if (providerName === "onedrive") {
-     this.provider = new OneDriveProvider();
-   }
-   ```
-
-3. Update the settings manager to include the new provider option:
-
-   ```javascript
-   // In core/settingsManager.js
-   // Add provider option to the UI configuration
-   ```
-
-### Adding New UI Components
-
-To add new UI components:
-
-1. Create the component in `ui/components.js`:
-
-   ```javascript
-   export function createNewComponent(data) {
-     // Component creation logic
-   }
-   ```
-
-2. Add the template in `ui/templates.js` if needed:
-
-   ```javascript
-   export const NEW_COMPONENT_TEMPLATE = `
-     <div class="new-component">
-       <!-- Template HTML -->
-     </div>
-   `;
-   ```
-
-3. Integrate with the renderer in `ui/renderer.js`:
-
-   ```javascript
-   import { createNewComponent } from './components.js';
-   
-   // In appropriate render method
-   const component = createNewComponent(data);
-   ```
-
-### Adding New Event Handlers
-
-To add new event handlers:
-
-1. Add the handler to `core/eventHandlers.js`:
-
-   ```javascript
-   class EventHandlers {
-     // ... existing methods ...
-     
-     handleNewEvent(event) {
-       // Event handling logic
-     }
-   }
-   ```
-
-2. Register the event listener in the setup method:
-
-   ```javascript
-   setupEventListeners() {
-     // ... existing listeners ...
-     element.addEventListener('event', this.handleNewEvent.bind(this));
-   }
-   ```
-
-### Adding New Settings
-
-To add new application settings:
-
-1. Add the setting to `core/settingsManager.js`:
-
-   ```javascript
-   // In the settings configuration
-   const settingsConfig = {
-     // ... existing settings ...
-     newSetting: {
-       type: 'boolean', // or 'string', 'number', 'select'
-       default: false,
-       label: 'New Setting',
-       description: 'Description of the setting'
-     }
-   };
-   ```
-
-2. Add the UI elements in the settings template
-
-3. Handle the setting in the appropriate core modules
-
-## Developer Utilities
-
-The application includes several tools for testing date transitions and inspecting sync state during development.
-
-### Developer Mode
-
-Enabling Developer Mode unlocks a set of tools in the About dialog:
-
-- **Test Date Override**: Simulate any calendar date (for daily/weekly reset logic)
-- **Cloud File Tools**:
-  - List files synced to the cloud
-  - Delete files remotely for clean-state testing
-- **Debug Info**: Display current test date, sync status, and local/remote file IDs
-
-Developer Mode can be toggled manually by setting:
-
-```javascript
-localStorage.setItem('devMode', true);
-```
-
-Or via an in-app toggle in the About dialog (if implemented).
-
-### Centralized Logging
-
-The application utilizes a centralized logging system via the `logger.js` module for debugging and tracing events. This system provides configurable log levels, persistent console output, and module-specific configurations.
-
-- **Implementation**
-
-  - The `logger.js` module exports a default logger instance and a `createLogger()` function for module-specific loggers.
-  - Each module should create its own logger instance using `createLogger('moduleName')`.
-  - Consistent log levels are defined as constants in `logger.js` and used throughout the application (ERROR, WARN, INFO, DEBUG, TRACE).
-  - To output a log message, call one of the functions such as `logger.info("message")`, `logger.debug("detail")`, `logger.warn("issue")` or `logger.error("serious issue")`.
-
-- **Log Levels**
-
-  - **ERROR**: Critical errors that may cause application malfunction.
-  - **WARN**: Potential issues or non-critical errors.
-  - **INFO**: General application events and status messages.
-  - **DEBUG**: Detailed debugging information.
-  - **TRACE**: Fine-grained tracing of code execution.
-
-- **Configuration**
-
-  - **Default Level:** The default log level for all modules is determined by the `defaultLevel` configuration.
-  - **Module-Specific Configuration:** You can override the log level for individual modules.
-
-- **Dev Mode Impact**
-
-  - In non-production environments (typically development or staging), it's recommended to set the log level to `DEBUG` or `TRACE` to get more information.
-  - The `DEV_MODE` setting in `config.js`, if available, may be leveraged to set a higher default for local instances automatically.  However, individual selection in about setting shall overwrite.
-
-- **Controlling Log Level**
-
-  - The log level is configurable via About -> Developer Tools and then the dropdown. Note that you must select 'Apply' to persist it to localStorage.
-- **Viewing Log Output**
-
-   To view application logs:
-
-    1. Open browser DevTools.
-    2. Go to the "Console" tab.
-    3. All `logger.js` messages will be displayed alongside other console output.
-
-- **Enabling Persisted Logs**
-
-  For help with debugging any issues, persist the logs and report them.
-  To Report Persisted Logs:
-
-    1. Click persist Logs in the logger settings.
-    2. Open browser DevTools.
-    3. Go to Application tab.
-    4. Select 'Local Storage' section.
-    5. Report the application logs for help with any troubleshooting.
-
-### Date Override Logic
-
-When a test date is set:
-- It replaces `new Date()` in logic for state updates
-- It does **not** override browser/system date globally—only within app logic
-- Triggers normal daily/weekly reset handling
-
-This ensures predictable and repeatable testing scenarios.
-
-
-## Performance Considerations
-
-The application is optimized for:
-
-- **Minimal DOM updates** - UI changes are batched
-- **Efficient data structure** - Flat objects for state
-- **Background processing** - Sync operations run asynchronously
-- **Lazy loading** - History data loaded on demand
-- **Local caching** - Cloud files are cached locally
-
-## Code Organization Best Practices
-
-When extending the application, follow these patterns:
-
-1. **Module Separation** - Keep functionality in appropriate modules
-2. **Publish/Subscribe Pattern** - Use state manager for updates
-3. **Async/Await** - Use for all asynchronous operations
-4. **Error Boundaries** - Wrap operations in try/catch
-5. **Feature Flags** - Use metadata for experimental features

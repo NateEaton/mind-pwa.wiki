@@ -25,6 +25,15 @@ Currently, the app supports two cloud storage providers:
    - Uses the app's private folder
    - Requires a Dropbox account
 
+## Architecture
+
+The cloud synchronization system uses a server-side OAuth architecture for enhanced security and reliability:
+
+- **Client**: The PWA handles data synchronization and file operations
+- **Server**: Express.js server manages OAuth authentication flows
+- **Security**: OAuth tokens are handled server-side, reducing client-side security risks
+- **Reliability**: Automatic token refresh and error handling
+
 ## Enabling Cloud Sync
 
 ### During First-Time Setup
@@ -51,6 +60,19 @@ If you've already completed the initial setup, you can enable cloud sync through
 7. Follow the authentication prompts for your selected provider
 8. Once authenticated, the status will change to "Connected"
 
+## Authentication Flow
+
+The authentication process works as follows:
+
+1. **Initiation**: User clicks "Connect" in the app
+2. **Redirect**: App redirects to the server's OAuth endpoint
+3. **Provider Auth**: Server redirects to the cloud provider's OAuth page
+4. **Authorization**: User grants permissions to the app
+5. **Callback**: Provider redirects back to the server with authorization code
+6. **Token Exchange**: Server exchanges code for access and refresh tokens
+7. **Return**: Server redirects back to the app with tokens
+8. **Storage**: App stores tokens locally for future use
+
 ## Sync Behavior
 
 Once enabled, cloud sync works as follows:
@@ -65,6 +87,15 @@ Once enabled, cloud sync works as follows:
 - **Manual sync** can be triggered:
   - By clicking "Sync Now" in the Settings dialog
   - By selecting "Sync Now" from the main menu
+
+## Token Management
+
+The app automatically manages OAuth tokens:
+
+- **Access Tokens**: Used for API calls, automatically refreshed when expired
+- **Refresh Tokens**: Stored locally and used to obtain new access tokens
+- **Automatic Refresh**: When an API call fails due to expired token, the app automatically refreshes it
+- **Re-authentication**: If refresh fails, user is prompted to re-authenticate
 
 ## Conflict Resolution
 
@@ -82,7 +113,8 @@ To conserve data usage, you can enable the "Sync only on Wi-Fi" option in Settin
 
 - All data is stored in your personal cloud account (Google Drive or Dropbox)
 - The app does not have access to any other files in your cloud account
-- No data is transmitted to third-party servers
+- OAuth tokens are handled securely through the server
+- No data is transmitted to third-party servers beyond your chosen cloud provider
 - All synchronization occurs directly between your device and your cloud account
 
 ## Troubleshooting
@@ -98,6 +130,7 @@ If you encounter synchronization issues:
 
    - Go to Settings and check the sync status
    - If it shows "Not connected," click "Connect" to re-authenticate
+   - Check that the OAuth server is running (for self-hosted instances)
 
 3. **Try a manual sync**
 
@@ -113,22 +146,45 @@ If you encounter synchronization issues:
    - Disable cloud sync and then re-enable it
    - Follow the authentication process again
 
+6. **Check server logs** (for self-hosted instances)
+   - Verify the OAuth server is running and accessible
+   - Check server logs for authentication errors
+   - Ensure environment variables are correctly configured
+
 ## Technical Setup (for Self-Hosting)
 
-If you're self-hosting the MIND Diet Tracker app and want to enable cloud synchronization, you'll need to set up API keys for the cloud providers:
+If you're self-hosting the MIND Diet Tracker app and want to enable cloud synchronization, you'll need to set up OAuth credentials for the cloud providers and configure the server.
+
+### Server Configuration
+
+The OAuth server requires the following environment variables:
+
+```bash
+# Required: Your domain (must be HTTPS for OAuth)
+APP_BASE_URL=https://yourdomain.com
+
+# Google OAuth (required for Google Drive sync)
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+
+# Dropbox OAuth (required for Dropbox sync)
+DROPBOX_CLIENT_ID=your_dropbox_app_key
+DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
+```
 
 ### Google Drive Setup
 
 1. Create a project in the [Google Cloud Console](https://console.cloud.google.com/)
 2. Enable the Google Drive API
 3. Create OAuth 2.0 credentials
-4. Add these credentials to your app's `config.js` file
+4. Add your domain + "/api/gdrive/callback" to the authorized redirect URIs
+5. Add these credentials to your server's environment variables
 
 ### Dropbox Setup
 
 1. Create an app in the [Dropbox Developer Console](https://www.dropbox.com/developers)
 2. Set the app permissions to allow file access to its own folder
-3. Generate an API key
-4. Add this API key to your app's `config.js` file
+3. Add your domain + "/api/dropbox/callback" to the redirect URIs
+4. Add the app credentials to your server's environment variables
 
 See the [Installation Guide](Installation-Guide) for detailed instructions on configuring cloud providers for self-hosting.

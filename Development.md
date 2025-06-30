@@ -7,9 +7,10 @@ This page provides information for developers who want to contribute to the MIND
 ### Prerequisites
 
 - Git for version control
-- Node.js (for npm and development scripts)
+- Node.js (version 18 or higher) for both client and server
 - A modern web browser with developer tools
 - Text editor or IDE (VS Code recommended)
+- Docker and Docker Compose (optional, for full-stack development)
 
 ### Getting Started
 
@@ -30,7 +31,13 @@ This page provides information for developers who want to contribute to the MIND
 3. **Install development dependencies**
 
    ```bash
+   # Install root dependencies
    npm install
+   
+   # Install server dependencies
+   cd server
+   npm install
+   cd ..
    ```
 
 4. **Generate version file**
@@ -39,96 +46,126 @@ This page provides information for developers who want to contribute to the MIND
    npm run generate-version
    ```
 
-5. **Configure cloud providers** (Optional, for cloud sync development)
+5. **Configure environment variables** (Optional, for cloud sync development)
 
-   - Create `config.js` in the root directory (see below)
+   Create a `.env` file in the project root:
+   ```bash
+   # Required for OAuth
+   APP_BASE_URL=http://localhost:8080
+   
+   # Google OAuth (optional)
+   GOOGLE_CLIENT_ID=your_google_client_id
+   GOOGLE_CLIENT_SECRET=your_google_client_secret
+   
+   # Dropbox OAuth (optional)
+   DROPBOX_CLIENT_ID=your_dropbox_app_key
+   DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
+   
+   # Development settings
+   VITE_DEV_MODE=true
+   NODE_ENV=development
+   PORT=3000
+   ```
 
-6. **Start a local development server**
+6. **Start development servers**
 
    ```bash
-   # Using Python
-   python -m http.server 8000
-
+   # Terminal 1: Start the OAuth server
+   cd server
+   npm run dev
+   
+   # Terminal 2: Start a local web server for the client
+   cd client
+   python -m http.server 8080
    # OR using Node
-   npx http-server
-
+   npx http-server -p 8080
    # OR use VS Code Live Server extension
    ```
 
 ## Project Structure
 
+For detailed information about the project structure, see the [Technical Documentation](Technical-Documentation#architecture-overview).
+
+## Server Development
+
+The OAuth server is a Node.js Express application that handles authentication flows for cloud providers.
+
+### Server Features
+
+- **OAuth Endpoints**: Handles authentication flows for Google Drive and Dropbox
+- **Token Refresh**: Manages token refresh for both providers
+- **Security**: Implements sensitive data masking and CORS configuration
+- **Logging**: Comprehensive logging with configurable levels
+
+### Development Commands
+
+```bash
+# Start server in development mode (with auto-restart)
+cd server
+npm run dev
+
+# Start server in production mode
+npm start
+
+# Check server logs
+docker-compose logs server
 ```
-mind-pwa/
-├── Core Modules (core/)
-│   ├── appManager.js            # Application lifecycle and coordination
-│   ├── dataService.js           # Data storage and retrieval
-│   ├── stateManager.js          # State management
-│   ├── eventHandlers.js         # Event handling and user interactions
-│   ├── settingsManager.js       # Settings and configuration management
-│   ├── setupWizard.js           # First-time user setup wizard
-│   ├── historyModalManager.js   # Historical data editing functionality
-│   ├── importExportManager.js   # Data import/export operations
-│   ├── trackingEngine.js        # Date tracking and reset logic
-│   ├── devTools.js             # Developer utilities and debugging
-│   └── logger.js               # Configurable logging system
-├── User Interface (ui/)
-│   ├── renderer.js             # UI rendering based on application state
-│   ├── components.js           # Reusable UI components
-│   └── templates.js            # HTML templates for dynamic content
-├── Utilities (utils/)
-│   ├── appUtils.js             # General application utilities
-│   └── dateUtils.js            # Date manipulation and formatting
-├── Cloud Synchronization (cloudSync/)
-│   ├── cloudSync.js            # Main cloud sync manager
-│   ├── changeDetectionService.js - Detects data changes for sync
-│   ├── fileMetadataManager.js  - Manages file metadata for sync
-│   ├── mergeCoordinator.js     - Coordinates data merging operations
-│   ├── mergeStrategies.js      - Implements merge conflict resolution
-│   ├── syncOperationHandler.js - Handles individual sync operations
-│   └── syncUtils.js            # Cloud sync utility functions
-├── Cloud Provider Implementations (cloudProviders/)
-│   ├── googleDriveProvider.js  # Google Drive implementation
-│   └── dropboxProvider.js      # Dropbox implementation
-├── Web Components
-│   ├── app.js                  # Main application entry point
-│   ├── index.html              # Main application HTML
-│   └── style.css              # Application styling
-├── PWA Components
-│   ├── serviceWorker.js        # Offline functionality
-│   ├── manifest.json           # PWA installation configuration
-│   └── version.json           # Application version information
-├── Configuration & Build
-│   ├── config.template.js      # Configuration template
-│   ├── package.json            # Node.js package configuration
-│   ├── scripts/                # Development scripts
-│   └── icons/                  # PWA icons
-└── Documentation
-    ├── README.md               # Project overview
-    ├── LICENSE                 # GPL v3 license
-    ├── screenshots/            # Application screenshots
-    └── wiki/                   # Complete documentation
-```
+
+### Testing OAuth Flows
+
+To test OAuth flows in development:
+
+1. **Set up OAuth credentials** in Google Cloud Console and Dropbox Developer Console
+2. **Configure redirect URIs** to point to your development server:
+   - Google: `http://localhost:8080/api/gdrive/callback`
+   - Dropbox: `http://localhost:8080/api/dropbox/callback`
+3. **Start both servers** (client and server)
+4. **Test authentication** through the app's setup wizard or settings
 
 ## Cloud Providers Configuration
 
-For cloud sync development, create a `config.js` file in the root directory:
+For cloud sync development, you need to set up OAuth credentials for the cloud providers.
 
-```javascript
-export const CONFIG = {
-  GOOGLE_API_KEY: "YOUR_GOOGLE_API_KEY",
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID",
-  DROPBOX_APP_KEY: "YOUR_DROPBOX_APP_KEY",
-};
-```
+### Google Drive API Setup
 
-Alternatively, set environment variables and generate the config file:
+1. **Create a Google Cloud Project:**
+   - Go to the [Google Cloud Console](https://console.cloud.google.com/)
+   - Create a new project
+   - Note your Project ID
 
-```bash
-export GOOGLE_API_KEY="your-api-key"
-export GOOGLE_CLIENT_ID="your-client-id"
-export DROPBOX_APP_KEY="your-dropbox-key"
-node scripts/generateConfig.js
-```
+2. **Enable the Google Drive API:**
+   - In your project, go to "APIs & Services" > "Library"
+   - Search for "Google Drive API" and enable it
+
+3. **Create OAuth Credentials:**
+   - Go to "APIs & Services" > "Credentials"
+   - Click "Create Credentials" > "OAuth client ID"
+   - Set the application type to "Web application"
+   - Add your development URL to "Authorized JavaScript origins": `http://localhost:8080`
+   - Add your callback URL to "Authorized redirect URIs": `http://localhost:8080/api/gdrive/callback`
+   - Save and note your Client ID and Client Secret
+
+### Dropbox API Setup
+
+1. **Create a Dropbox App:**
+   - Go to the [Dropbox Developer Console](https://www.dropbox.com/developers/apps)
+   - Click "Create app"
+   - Choose "Scoped access" API
+   - Choose "App folder" access type
+   - Name your app and click "Create app"
+
+2. **Configure Permissions:**
+   - In the app settings, under "Permissions", select:
+     - files.metadata.read
+     - files.metadata.write
+     - files.content.read
+     - files.content.write
+
+3. **Configure Redirect URIs:**
+   - Add your development callback URL: `http://localhost:8080/api/dropbox/callback`
+
+4. **Get Your App Credentials:**
+   - Note the App key (Client ID) and App secret (Client Secret)
 
 ## Development Workflow
 
@@ -142,6 +179,7 @@ node scripts/generateConfig.js
    - Test features across multiple browsers
    - Test PWA installation
    - Test offline functionality
+   - Test OAuth flows with both providers
    - For date transitions, use the test date feature in About dialog
 
 3. **Code Style**
@@ -149,6 +187,7 @@ node scripts/generateConfig.js
    - Follow existing code patterns
    - Use ES6+ features, but maintain compatibility
    - Document functions with JSDoc comments
+   - Follow the established module structure
 
 4. **Committing Changes**
 
@@ -159,7 +198,7 @@ node scripts/generateConfig.js
 5. **Pull Requests**
    - Create a PR to merge your feature branch
    - Include a description of changes and testing performed
-
+   - Test both client and server components
 
 ## Developer Tools & Testing Features
 
@@ -192,175 +231,85 @@ This is especially useful for validating:
 
 To validate synchronization:
 
-1. Set up provider credentials in `config.js`
+1. Set up provider credentials in environment variables
 2. Use multiple devices or private/incognito windows
 3. Make edits, sync, then verify sync behavior across sessions
 4. Use developer file tools (see below) to clear or inspect stored cloud files
+5. Test OAuth flows and token refresh scenarios
 
 ### Cloud File Tools (Developer Only)
 
-When in Developer Mode, the About dialog includes buttons for:
-- **List Cloud Files**: Shows synced file metadata
-- **Delete Cloud Files**: Clears remote data (use with caution)
-
 These tools help ensure proper state resets between tests and troubleshoot sync issues.
-
 
 ## Common Development Tasks
 
-### Adding a New Food Group
-
-1. Add the food group definition to the `foodGroups` array in `app.js`:
-
-   ```javascript
-   {
-     id: "new_food_group",
-     name: "New Food Group",
-     frequency: "day",  // "day" or "week"
-     target: 3,
-     unit: "servings",
-     type: "positive",  // "positive" or "limit"
-     description: "Serving details..."
-   }
-   ```
-
-2. Test the new food group:
-   - Verify it appears in the tracker
-   - Check daily/weekly behavior
-   - Verify sync functionality with the new food group
-
 ### Adding a New Cloud Provider
 
-1. Create a new provider implementation in `cloudProviders/`:
+1. Create a new provider class in `client/src/cloudProviders/`
+2. Implement the required interface methods
+3. Add OAuth endpoints to the server
+4. Update the setup wizard and settings UI
+5. Test the complete authentication flow
 
-   ```javascript
-   // newProvider.js
-   class NewProvider {
-     constructor() {
-       this.API_KEY = null;
-       // Initialize provider-specific properties
-     }
+### Modifying Food Groups
 
-     async initialize() {
-       // Set up the provider
-       return true; // Return success status
-     }
+1. Update the food groups configuration in the core modules
+2. Modify the UI templates to reflect changes
+3. Update the color coding logic if needed
+4. Test with existing data to ensure compatibility
 
-     async authenticate() {
-       // Authenticate with the provider
-       return true; // Return authentication status
-     }
+### Adding New Features
 
-     async checkAuth() {
-       // Check if authentication is valid
-       return true; // Return auth status
-     }
-
-     async findOrCreateFile(filename) {
-       // Find existing file or create new one
-       return { fileId: 'id', exists: false };
-     }
-
-     async downloadFile(fileId) {
-       // Download file content
-       return 'file content';
-     }
-
-     async uploadFile(fileId, content) {
-       // Upload file content
-       return true; // Return success status
-     }
-
-     async getFileMetadata(fileId) {
-       // Get file metadata for sync
-       return { revision: 'rev', modified: Date.now() };
-     }
-   }
-
-   export default NewProvider;
-   ```
-
-2. Add the provider to CloudSyncManager in `cloudSync/cloudSync.js`:
-
-   ```javascript
-   import NewProvider from "../cloudProviders/newProvider.js";
-
-   // In initialize method
-   if (providerName === "newprovider") {
-     this.provider = new NewProvider();
-   }
-   ```
-
-3. Update the Settings UI in `core/settingsManager.js` to include the new provider option
-
-4. Test the new provider implementation using the developer tools
+1. Follow the established module structure
+2. Add appropriate logging for debugging
+3. Update the state management system
+4. Test offline functionality
+5. Update documentation
 
 ## Debugging Tips
 
-### State Management
+### Client-Side Debugging
 
-To debug state changes:
+- Use the browser's developer tools to inspect localStorage and IndexedDB
+- Enable developer mode for additional debugging features
+- Check the console for error messages and logs
+- Use the network tab to monitor API calls
 
-- Add console logs in stateManager's dispatcher
-- Use browser devtools to monitor localStorage
-- Add a Redux DevTools-like state monitor (optional enhancement)
+### Server-Side Debugging
 
-### Using Developer Tools to Aid Debugging
+- Check server logs for OAuth flow issues
+- Verify environment variables are correctly set
+- Test OAuth endpoints directly with curl or Postman
+- Monitor token refresh operations
 
-- Update the verbosity of logging:
-  - **ERROR**: Critical errors that may cause application malfunction.
-  - **WARN**: Potential issues or non-critical errors.
-  - **INFO**: General application events and status messages. (default if DEV_MODE = false)
-  - **DEBUG**: Detailed debugging information. (default if DEV_MODE = true)
-  - **TRACE**: Fine-grained tracing of code execution.
-- Toggle test dates to explore edge cases (e.g., skipped weeks).
-- Use cloud file deletion to reset server-side state between test runs.
-- Examine sync metadata directly via the console or cloud debug output.
-- If syncing issues arise, add `debug: true` to `CloudSyncManager` instantiation.
+### Common Issues
 
-### Viewing Log Output
-
-To view application logs:
-
-1. Open browser DevTools
-2. Go to the "Console" tab
-3. All `logger.js` messages will be displayed alongside other console output
-
-### Persisted Logs for Issue Reporting
-
-1.  Enable persist Logs in the logger settings. 
-2. Open browser DevTools
-3. Go to Application tab
-4. Select 'local Storage' section
-5.  Report the application logs for help with any troubleshooting.
-
-### Cloud Sync Issues
-
-For troubleshooting sync:
-
-- Check browser console for sync errors
-- Add `debug: true` parameter to CloudSyncManager constructor
-- Use network tab to monitor API requests
-- Use Application tab to inspect IndexedDB and localStorage
-
-### IndexedDB Inspection
-
-To inspect the database:
-
-1. Open browser DevTools
-2. Go to Application tab
-3. Expand IndexedDB section
-4. Select MindDietTrackerDB
+- **OAuth redirect errors**: Check redirect URI configuration
+- **Token refresh failures**: Verify client secrets and refresh tokens
+- **CORS issues**: Ensure server CORS configuration is correct
+- **Environment variable problems**: Check variable names and values
 
 ## Building for Production
 
-1. Ensure all files are properly minified (optional)
-2. Update version information:
-   ```bash
-   npm run generate-version
-   ```
-3. Test the production build:
-   - Verify PWA installation
-   - Verify offline functionality
-   - Verify cloud sync
-4. Deploy to web server
+### Client Build
+
+The client uses Vite for building and bundling:
+
+```bash
+cd client
+npm run build
+```
+
+This creates optimized static files in the `client/dist/` directory.
+
+### Server Deployment
+
+For production deployment, see the [Installation Guide](Installation-Guide) for detailed instructions on Docker and traditional deployment methods.
+
+### Environment Configuration
+
+Ensure all production environment variables are correctly set, especially:
+- `APP_BASE_URL` with HTTPS protocol
+- OAuth credentials for cloud providers
+- `NODE_ENV=production`
+- `VITE_DEV_MODE=false`

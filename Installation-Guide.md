@@ -46,116 +46,219 @@ As a Progressive Web App (PWA), the MIND Diet Tracker can be used directly in yo
 
 This section is for developers or users who want to host their own instance of the MIND Diet Tracker.
 
-### Basic Self-Hosting
+### Option 1: Docker Deployment (Recommended)
 
-1. **Prerequisites**:
+The easiest way to self-host the MIND Diet Tracker is using Docker, which handles both the client and server components automatically.
 
-   - A web server capable of serving static files (Apache, Nginx, etc.)
-   - Basic knowledge of web server configuration
+#### Prerequisites
 
-2. **Get the Code**:
+- Docker and Docker Compose installed
+- Domain name with HTTPS support (required for OAuth callbacks)
+- Basic knowledge of Docker commands
 
-   - Clone the repository: `git clone https://github.com/NateEaton/mind-pwa.git`
-   - Or download the source code as a ZIP file from GitHub
+#### Step-by-Step Setup
 
-3. **Setup**:
+1. **Get the Code:**
+   ```bash
+   git clone https://github.com/NateEaton/mind-pwa.git
+   cd mind-pwa
+   ```
 
-   - Copy all files to a web-accessible directory on your server
-   - No database setup required (app uses client-side storage)
+2. **Configure Environment Variables:**
+   
+   Create a `.env` file in the project root with the following variables:
+   ```bash
+   # Required: Your domain (must be HTTPS for OAuth)
+   APP_BASE_URL=https://yourdomain.com
+   
+   # Google OAuth (required for Google Drive sync)
+   GOOGLE_CLIENT_ID=your_google_client_id
+   GOOGLE_CLIENT_SECRET=your_google_client_secret
+   
+   # Dropbox OAuth (required for Dropbox sync)
+   DROPBOX_CLIENT_ID=your_dropbox_app_key
+   DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
+   
+   # Optional: Development mode
+   VITE_DEV_MODE=false
+   NODE_ENV=production
+   ```
 
-4. **Configuration**:
+3. **Deploy with Docker:**
+   ```bash
+   docker-compose up -d
+   ```
 
-   - No configuration needed for basic functionality
-   - To enable version tracking, run `npm run generate-version` to create version.json
-   - For cloud sync, additional setup is required (see below)
+4. **Access the Application:**
+   - Navigate to your domain to access the app
+   - The server will be available on port 3000 (internal)
+   - Nginx will serve the client files and proxy OAuth requests to the server
 
-5. **Access**:
-   - Navigate to the URL where you hosted the files
-   - For full PWA functionality, use HTTPS
+#### Docker Configuration Details
 
-### Cloud Synchronization Setup
+The `docker-compose.yml` file sets up:
+- **Client**: Served by Nginx on port 8080
+- **Server**: Node.js OAuth server on port 3000
+- **Nginx**: Reverse proxy that serves static files and forwards OAuth requests
 
-To enable cloud synchronization in your self-hosted instance, you need to set up API keys for the cloud providers.
+### Option 2: Traditional Web Server Deployment
+
+For users who prefer traditional web server deployment or cannot use Docker.
+
+#### Prerequisites
+
+- A web server capable of serving static files (Apache, Nginx, etc.)
+- Node.js (version 18 or higher) for the OAuth server
+- Domain name with HTTPS support
+- Basic knowledge of web server configuration
+
+#### Step-by-Step Setup
+
+1. **Get the Code:**
+   ```bash
+   git clone https://github.com/NateEaton/mind-pwa.git
+   cd mind-pwa
+   ```
+
+2. **Set Up the OAuth Server:**
+   ```bash
+   cd server
+   npm install
+   ```
+
+3. **Configure Environment Variables:**
+   
+   Create a `.env` file in the server directory:
+   ```bash
+   APP_BASE_URL=https://yourdomain.com
+   GOOGLE_CLIENT_ID=your_google_client_id
+   GOOGLE_CLIENT_SECRET=your_google_client_secret
+   DROPBOX_CLIENT_ID=your_dropbox_app_key
+   DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
+   PORT=3000
+   ```
+
+4. **Deploy Client Files:**
+   - Copy all files from the `client/` directory to your web server's document root
+   - Ensure the files are accessible via HTTPS
+
+5. **Configure Web Server Proxy:**
+   
+   Configure your web server to proxy OAuth requests to the Node.js server. For Nginx:
+   ```nginx
+   server {
+       listen 443 ssl;
+       server_name yourdomain.com;
+       
+       # Serve static files
+       location / {
+           root /path/to/client/files;
+           try_files $uri $uri/ /index.html;
+       }
+       
+       # Proxy OAuth requests to Node.js server
+       location /api/ {
+           proxy_pass http://localhost:3000;
+           proxy_set_header Host $host;
+           proxy_set_header X-Real-IP $remote_addr;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+   }
+   ```
+
+6. **Start the Server:**
+   ```bash
+   cd server
+   npm start
+   ```
+
+7. **Access the Application:**
+   - Navigate to your domain to access the app
+   - Ensure the OAuth server is running and accessible
+
+### Environment Variable Handling
+
+The application uses different environment variable handling for client and server components:
+
+#### Client Environment Variables (Vite)
+
+The client uses Vite for build tooling and environment variable handling:
+
+- **Vite Configuration**: `client/vite.config.js` loads environment variables from the project root
+- **Variable Access**: Client code accesses variables via `import.meta.env.VITE_*`
+- **Build Process**: Vite automatically replaces environment variables during build
+- **Configuration**: `client/src/config.js` makes Vite environment variables available to the app
+
+#### Server Environment Variables (Node.js)
+
+The server uses standard Node.js environment variable handling:
+
+- **Direct Access**: Server code accesses variables via `process.env.*`
+- **Loading**: Environment variables are loaded from `.env` file in the project root
+- **Configuration**: No additional configuration needed beyond the `.env` file
+
+### Cloud Provider API Setup
+
+To enable cloud synchronization, you need to set up API credentials for the cloud providers.
 
 #### Google Drive API Setup
 
-1. **Create a Google Cloud Project**:
-
+1. **Create a Google Cloud Project:**
    - Go to the [Google Cloud Console](https://console.cloud.google.com/)
    - Create a new project
    - Note your Project ID
 
-2. **Enable the Google Drive API**:
-
+2. **Enable the Google Drive API:**
    - In your project, go to "APIs & Services" > "Library"
    - Search for "Google Drive API" and enable it
 
-3. **Create OAuth Credentials**:
-
+3. **Create OAuth Credentials:**
    - Go to "APIs & Services" > "Credentials"
    - Click "Create Credentials" > "OAuth client ID"
    - Set the application type to "Web application"
    - Add your app's domain to the "Authorized JavaScript origins"
-   - Add your app's domain + "/oauth2callback" to "Authorized redirect URIs"
+   - Add your app's domain + "/api/gdrive/callback" to "Authorized redirect URIs"
    - Save and note your Client ID and Client Secret
-
-4. **API Key Creation**:
-   - In the same Credentials page, click "Create Credentials" > "API Key"
-   - Restrict the API key to Google Drive API only
-   - Note the API key
 
 #### Dropbox API Setup
 
-1. **Create a Dropbox App**:
-
+1. **Create a Dropbox App:**
    - Go to the [Dropbox Developer Console](https://www.dropbox.com/developers/apps)
    - Click "Create app"
    - Choose "Scoped access" API
    - Choose "App folder" access type
    - Name your app and click "Create app"
 
-2. **Configure Permissions**:
-
+2. **Configure Permissions:**
    - In the app settings, under "Permissions", select:
      - files.metadata.read
      - files.metadata.write
      - files.content.read
      - files.content.write
 
-3. **Configure Redirect URIs**:
+3. **Configure Redirect URIs:**
+   - Add your app's domain + "/api/dropbox/callback" to the "Redirect URIs" section
+   - Example: `https://yourdomain.com/api/dropbox/callback`
 
-   - Add your app's domain to the "Redirect URIs" section
-   - Example: `https://yourdomain.com`
+4. **Get Your App Credentials:**
+   - Note the App key (Client ID) and App secret (Client Secret)
+   - These are shown in the app settings page
 
-4. **Get Your App Key**:
-   - Note the App key (shown in the app settings page)
-   - You can also generate an access token for testing
+### Environment Variables Reference
 
-#### Integrating API Keys with the Application
+| Variable | Required | Description | Example |
+|----------|----------|-------------|---------|
+| `APP_BASE_URL` | Yes | Your domain with HTTPS | `https://yourdomain.com` |
+| `GOOGLE_CLIENT_ID` | Yes* | Google OAuth client ID | `123456789-abc...` |
+| `GOOGLE_CLIENT_SECRET` | Yes* | Google OAuth client secret | `GOCSPX-abc...` |
+| `DROPBOX_CLIENT_ID` | Yes* | Dropbox app key | `abc123def456` |
+| `DROPBOX_CLIENT_SECRET` | Yes* | Dropbox app secret | `abc123def456` |
+| `PORT` | No | Server port (default: 3000) | `3000` |
+| `NODE_ENV` | No | Environment (default: development) | `production` |
+| `VITE_DEV_MODE` | No | Development mode (default: false) | `false` |
 
-1. **Create Config File**:
-   - Create a file named `config.js` in the root directory
-   - Use the following template:
-
-```javascript
-export const CONFIG = {
-  GOOGLE_API_KEY: "YOUR_GOOGLE_API_KEY",
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID",
-  DROPBOX_APP_KEY: "YOUR_DROPBOX_APP_KEY",
-};
-```
-
-2. **Generate Config with Environment Variables** (alternative method):
-
-   - Set environment variables:
-     - GOOGLE_API_KEY
-     - GOOGLE_CLIENT_ID
-     - DROPBOX_APP_KEY
-   - Run `node scripts/generateConfig.js` to create the config file
-
-3. **Verify Configuration**:
-   - Ensure the `config.js` file is properly loaded by the application
-   - Test cloud sync functionality with each provider
+*Required only if you want to enable cloud synchronization
 
 ## Troubleshooting Installation Issues
 
@@ -165,16 +268,39 @@ export const CONFIG = {
 - Make sure the site is served over HTTPS
 - Check if your device supports PWAs
 
+### OAuth Authentication Issues
+
+- Verify all environment variables are correctly set
+- Ensure your domain is properly configured in the OAuth provider settings
+- Check that redirect URIs match exactly (including protocol and path)
+- Verify the server is running and accessible
+- Check server logs for detailed error messages
+
 ### Cloud Sync Not Working
 
-- Verify API keys are correctly entered in `config.js`
+- Verify API credentials are correctly entered in environment variables
 - Check browser console for any authentication errors
 - Ensure redirect URIs are correctly configured in the developer consoles
 - Test authentication flow to see specific error messages
+- Verify the OAuth server is running and accessible
 
 ### App Data Not Persisting
 
 - Check if your browser is in private/incognito mode
 - Ensure browser settings allow local storage and IndexedDB
 - Check available storage space on your device
+
+### Docker Issues
+
+- Ensure Docker and Docker Compose are properly installed
+- Check that all environment variables are set in the `.env` file
+- Verify the domain is accessible and HTTPS is configured
+- Check Docker logs: `docker-compose logs server`
+
+### Traditional Server Issues
+
+- Ensure Node.js version 18 or higher is installed
+- Verify the server is running: `npm start` in the server directory
+- Check that the web server proxy configuration is correct
+- Verify firewall settings allow the server port
 
