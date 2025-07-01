@@ -1,10 +1,6 @@
-## Server-Side Architecture
+## Overview of Server-Side Authentication
 
-This document provides detailed technical information about the server-side OAuth implementation in the MIND Diet Tracker PWA.
-
-## Overview
-
-The MIND Diet Tracker now includes a server-side component that handles OAuth authentication flows for cloud synchronization. This architecture provides enhanced security, reliability, and maintainability compared to client-side OAuth implementations.
+The MIND Diet Tracker includes a server-side component that handles OAuth authentication flows for cloud synchronization. This document describes its architecture which provides enhanced security, reliability, and maintainability compared to client-side OAuth implementations.
 
 ## Architecture Benefits
 

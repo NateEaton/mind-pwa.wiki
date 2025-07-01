@@ -1,4 +1,4 @@
-## Setup Wizard Guide
+## Configuring the App on First Run
 
 The MIND Diet Tracker includes a setup wizard that runs automatically when you first use the app. This guide provides detailed information about each step of the setup process.
 
