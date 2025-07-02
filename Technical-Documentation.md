@@ -64,6 +64,22 @@ MIND Diet Tracker
 
 ## Build System
 
+### Deployment Modes
+
+The application supports two deployment modes controlled by the `VITE_SERVER_FEATURES_ENABLED` environment variable:
+
+#### Client-Only Mode (`VITE_SERVER_FEATURES_ENABLED=false`)
+- **Purpose**: Lightweight deployment without cloud sync features
+- **Use Cases**: Static hosting platforms, NAS deployment, demo environments
+- **Features**: Local data storage, theme selection, import/export
+- **Build Output**: Smaller bundle size due to tree-shaking of cloud sync code
+
+#### Server-Enabled Mode (`VITE_SERVER_FEATURES_ENABLED=true`)
+- **Purpose**: Full-featured deployment with cloud sync capabilities
+- **Use Cases**: Self-hosted instances with OAuth server
+- **Features**: All client-only features plus Google Drive and Dropbox sync
+- **Requirements**: Backend OAuth server and cloud provider credentials
+
 ### Vite Build Configuration
 
 The client application uses Vite as its build tool for development and production builds.
@@ -75,6 +91,7 @@ The Vite configuration (`client/vite.config.js`) handles:
 - **Environment Variable Loading**: Automatically loads environment variables from the project root
 - **Path Resolution**: Configures module resolution for the project structure
 - **Build Optimization**: Optimizes assets for production deployment
+- **Feature Gating**: Conditionally includes cloud sync code based on `VITE_SERVER_FEATURES_ENABLED`
 
 #### Environment Variable Handling
 
@@ -84,6 +101,11 @@ Vite provides built-in environment variable support:
 - **Build-time Replacement**: Environment variables are replaced at build time for security
 - **Configuration Bridge**: `client/src/config.js` makes Vite environment variables available throughout the application
 
+**Key Environment Variables:**
+- `VITE_SERVER_FEATURES_ENABLED`: Controls cloud sync feature inclusion
+- `VITE_DEV_MODE`: Enables development mode features
+- `VITE_APP_BASE_URL`: Base URL for the application
+
 #### Build Process
 
 **Development:**
@@ -92,18 +114,26 @@ cd client
 npm run dev  # Starts Vite dev server with hot reload
 ```
 
-**Production:**
+**Production - Client-Only:**
 ```bash
 cd client
-npm run build  # Creates optimized static files in dist/
+VITE_SERVER_FEATURES_ENABLED=false npm run build
+```
+
+**Production - Server-Enabled:**
+```bash
+cd client
+VITE_SERVER_FEATURES_ENABLED=true npm run build
 ```
 
 The build process:
-1. Bundles all JavaScript modules
-2. Optimizes and minifies code
-3. Processes CSS with vendor prefixing
-4. Generates static assets with content hashing
-5. Creates service worker for offline functionality
+1. Loads environment variables from project root
+2. Conditionally includes cloud sync modules based on `VITE_SERVER_FEATURES_ENABLED`
+3. Bundles all JavaScript modules with tree-shaking
+4. Optimizes and minifies code
+5. Processes CSS with vendor prefixing
+6. Generates static assets with content hashing
+7. Creates service worker for offline functionality
 
 #### Output Structure
 
@@ -164,10 +194,10 @@ The server implements standard OAuth 2.0 flows:
 
 ### Docker Configuration
 
-The application includes Docker support for easy deployment:
+The application includes Docker support for both deployment modes:
 
+#### Server-Enabled Mode (`docker-compose.yml`)
 ```yaml
-# docker-compose.yml
 services:
   server:
     image: node:18-alpine
@@ -175,11 +205,11 @@ services:
     restart: unless-stopped
     working_dir: /app
     volumes:
-      - /volume1/projects/mind-pwa/server:/app
+      - ./server:/app
     env_file:
       - .env
     command: >
-      sh -c "npm install && npm run start"
+      sh -c "npm install && npm start"
 
   nginx:
     image: nginx:latest
@@ -188,11 +218,34 @@ services:
     ports:
       - "8080:80"
     volumes:
-      - /volume1/web/mind-pwa-deploy:/usr/share/nginx/html
-      - /volume1/projects/mind-pwa/nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./client/dist:/usr/share/nginx/html
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
     depends_on:
       - server
 ```
+
+#### Client-Only Mode (`docker-compose.client-only.yml`)
+```yaml
+services:
+  nginx:
+    image: nginx:latest
+    container_name: mind-pwa-nginx-client
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./client/dist:/usr/share/nginx/html
+      - ./nginx/nginx.client-only.conf:/etc/nginx/conf.d/default.conf
+```
+
+#### Deployment Scripts
+
+The application includes automated deployment scripts:
+
+- `deploy-client.sh`: Builds client-only version and prepares for deployment
+- `deploy-server.sh`: Builds server-enabled version with cloud sync features
+- `start-client-only.sh`: Starts client-only nginx container
+- `start-server.sh`: Starts full server stack with OAuth server
 
 ## State Management
 

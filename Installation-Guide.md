@@ -46,6 +46,17 @@ As a Progressive Web App (PWA), the MIND Diet Tracker can be used directly in yo
 
 This section is for developers or users who want to host their own instance of the MIND Diet Tracker.
 
+### Deployment Modes
+
+The MIND Diet Tracker supports two deployment modes:
+
+1. **Client-Only Mode**: Lightweight build without cloud sync features, perfect for static hosting or NAS deployment
+2. **Server-Enabled Mode**: Full-featured build with cloud sync capabilities, requires backend OAuth server
+
+Choose the mode that best fits your needs:
+- **Use Client-Only Mode** if you don't need cloud sync or want to deploy to static hosting platforms
+- **Use Server-Enabled Mode** if you want full cloud sync functionality with Google Drive or Dropbox
+
 ### Option 1: Docker Deployment (Recommended)
 
 The easiest way to self-host the MIND Diet Tracker is using Docker, which handles both the client and server components automatically.
@@ -53,7 +64,7 @@ The easiest way to self-host the MIND Diet Tracker is using Docker, which handle
 #### Prerequisites
 
 - Docker and Docker Compose installed
-- Domain name with HTTPS support (required for OAuth callbacks)
+- Domain name with HTTPS support (required for OAuth callbacks in server mode)
 - Basic knowledge of Docker commands
 
 #### Step-by-Step Setup
@@ -64,7 +75,18 @@ The easiest way to self-host the MIND Diet Tracker is using Docker, which handle
    cd mind-pwa
    ```
 
-2. **Configure Environment Variables:**
+2. **Choose Deployment Mode:**
+
+   **For Client-Only Mode:**
+   ```bash
+   # Build and deploy client-only version
+   ./deploy-client.sh
+   
+   # Start client-only nginx container
+   ./start-client-only.sh
+   ```
+
+   **For Server-Enabled Mode:**
    
    Create a `.env` file in the project root with the following variables:
    ```bash
@@ -84,15 +106,19 @@ The easiest way to self-host the MIND Diet Tracker is using Docker, which handle
    NODE_ENV=production
    ```
 
-3. **Deploy with Docker:**
+   Then deploy:
    ```bash
-   docker-compose up -d
+   # Build with server features enabled
+   ./deploy-server.sh
+   
+   # Start server containers
+   ./start-server.sh
    ```
 
-4. **Access the Application:**
+3. **Access the Application:**
    - Navigate to your domain to access the app
-   - The server will be available on port 3000 (internal)
-   - Nginx will serve the client files and proxy OAuth requests to the server
+   - Client-only mode: Available on port 8080
+   - Server-enabled mode: The server will be available on port 3000 (internal), with Nginx serving the client files and proxying OAuth requests
 
 #### Docker Configuration Details
 
@@ -108,7 +134,7 @@ For users who prefer traditional web server deployment or cannot use Docker.
 #### Prerequisites
 
 - A web server capable of serving static files (Apache, Nginx, etc.)
-- Node.js (version 18 or higher) for the OAuth server
+- Node.js (version 18 or higher) for the OAuth server (server mode only)
 - Domain name with HTTPS support
 - Basic knowledge of web server configuration
 
@@ -120,15 +146,26 @@ For users who prefer traditional web server deployment or cannot use Docker.
    cd mind-pwa
    ```
 
-2. **Set Up the OAuth Server:**
+2. **Choose Deployment Mode:**
+
+   **For Client-Only Mode:**
+   ```bash
+   # Build client-only version
+   ./deploy-client.sh
+   
+   # Copy built files to your web server
+   cp -r client/dist/* /path/to/your/web/root/
+   ```
+
+   **For Server-Enabled Mode:**
+   
+   Set up the OAuth server:
    ```bash
    cd server
    npm install
    ```
 
-3. **Configure Environment Variables:**
-   
-   Create a `.env` file in the server directory:
+   Configure environment variables by creating a `.env` file in the project root:
    ```bash
    APP_BASE_URL=https://yourdomain.com
    GOOGLE_CLIENT_ID=your_google_client_id
@@ -138,11 +175,16 @@ For users who prefer traditional web server deployment or cannot use Docker.
    PORT=3000
    ```
 
-4. **Deploy Client Files:**
-   - Copy all files from the `client/` directory to your web server's document root
-   - Ensure the files are accessible via HTTPS
+   Build and deploy:
+   ```bash
+   # Build with server features enabled
+   ./deploy-server.sh
+   
+   # Copy built files to your web server
+   cp -r client/dist/* /path/to/your/web/root/
+   ```
 
-5. **Configure Web Server Proxy:**
+3. **Configure Web Server (Server Mode Only):**
    
    Configure your web server to proxy OAuth requests to the Node.js server. For Nginx:
    ```nginx
@@ -152,7 +194,7 @@ For users who prefer traditional web server deployment or cannot use Docker.
        
        # Serve static files
        location / {
-           root /path/to/client/files;
+           root /path/to/your/web/root;
            try_files $uri $uri/ /index.html;
        }
        
@@ -167,15 +209,15 @@ For users who prefer traditional web server deployment or cannot use Docker.
    }
    ```
 
-6. **Start the Server:**
+4. **Start the Server (Server Mode Only):**
    ```bash
    cd server
    npm start
    ```
 
-7. **Access the Application:**
+5. **Access the Application:**
    - Navigate to your domain to access the app
-   - Ensure the OAuth server is running and accessible
+   - For server mode, ensure the OAuth server is running and accessible
 
 ### Environment Variable Handling
 
@@ -190,6 +232,11 @@ The client uses Vite for build tooling and environment variable handling:
 - **Build Process**: Vite automatically replaces environment variables during build
 - **Configuration**: `client/src/config.js` makes Vite environment variables available to the app
 
+**Key Client Variables:**
+- `VITE_SERVER_FEATURES_ENABLED`: Controls whether cloud sync features are included in the build
+- `VITE_DEV_MODE`: Enables development mode features
+- `VITE_APP_BASE_URL`: Base URL for the application
+
 #### Server Environment Variables (Node.js)
 
 The server uses standard Node.js environment variable handling:
@@ -197,6 +244,8 @@ The server uses standard Node.js environment variable handling:
 - **Direct Access**: Server code accesses variables via `process.env.*`
 - **Loading**: Environment variables are loaded from `.env` file in the project root
 - **Configuration**: No additional configuration needed beyond the `.env` file
+
+**Note**: Server environment variables are only required when deploying in server-enabled mode.
 
 ### Cloud Provider API Setup
 
@@ -249,16 +298,18 @@ To enable cloud synchronization, you need to set up API credentials for the clou
 
 | Variable | Required | Description | Example |
 |----------|----------|-------------|---------|
-| `APP_BASE_URL` | Yes | Your domain with HTTPS | `https://yourdomain.com` |
+| `VITE_SERVER_FEATURES_ENABLED` | No | Enable cloud sync features (default: false) | `true` |
+| `VITE_DEV_MODE` | No | Development mode (default: false) | `false` |
+| `VITE_APP_BASE_URL` | No | Base URL for the application | `https://yourdomain.com` |
+| `APP_BASE_URL` | Yes* | Your domain with HTTPS | `https://yourdomain.com` |
 | `GOOGLE_CLIENT_ID` | Yes* | Google OAuth client ID | `123456789-abc...` |
 | `GOOGLE_CLIENT_SECRET` | Yes* | Google OAuth client secret | `GOCSPX-abc...` |
 | `DROPBOX_CLIENT_ID` | Yes* | Dropbox app key | `abc123def456` |
 | `DROPBOX_CLIENT_SECRET` | Yes* | Dropbox app secret | `abc123def456` |
 | `PORT` | No | Server port (default: 3000) | `3000` |
 | `NODE_ENV` | No | Environment (default: development) | `production` |
-| `VITE_DEV_MODE` | No | Development mode (default: false) | `false` |
 
-*Required only if you want to enable cloud synchronization
+*Required only for server-enabled mode with cloud synchronization
 
 ## Troubleshooting Installation Issues
 

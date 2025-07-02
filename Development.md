@@ -46,41 +46,47 @@ This page provides information for developers who want to contribute to the MIND
    npm run generate-version
    ```
 
-5. **Configure environment variables** (Optional, for cloud sync development)
+5. **Choose Development Mode**
 
-   Create a `.env` file in the project root:
+   The application supports two development modes:
+
+   **Client-Only Development** (Recommended for most development):
    ```bash
-   # Required for OAuth
-   APP_BASE_URL=http://localhost:8080
+   # Configure for client-only development
+   echo "VITE_SERVER_FEATURES_ENABLED=false" >> .env
+   echo "VITE_DEV_MODE=true" >> .env
    
-   # Google OAuth (optional)
-   GOOGLE_CLIENT_ID=your_google_client_id
-   GOOGLE_CLIENT_SECRET=your_google_client_secret
-   
-   # Dropbox OAuth (optional)
-   DROPBOX_CLIENT_ID=your_dropbox_app_key
-   DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
-   
-   # Development settings
-   VITE_DEV_MODE=true
-   NODE_ENV=development
-   PORT=3000
+   # Start client development server
+   cd client
+   npm run dev
    ```
 
-6. **Start development servers**
-
+   **Full-Stack Development** (For cloud sync feature development):
    ```bash
+   # Configure for server-enabled development
+   echo "VITE_SERVER_FEATURES_ENABLED=true" >> .env
+   echo "VITE_DEV_MODE=true" >> .env
+   echo "APP_BASE_URL=http://localhost:8080" >> .env
+   
+   # Optional: Add OAuth credentials for cloud sync testing
+   echo "GOOGLE_CLIENT_ID=your_google_client_id" >> .env
+   echo "GOOGLE_CLIENT_SECRET=your_google_client_secret" >> .env
+   echo "DROPBOX_CLIENT_ID=your_dropbox_app_key" >> .env
+   echo "DROPBOX_CLIENT_SECRET=your_dropbox_app_secret" >> .env
+   
+   # Start both servers
    # Terminal 1: Start the OAuth server
    cd server
    npm run dev
    
-   # Terminal 2: Start a local web server for the client
+   # Terminal 2: Start the client development server
    cd client
-   python -m http.server 8080
-   # OR using Node
-   npx http-server -p 8080
-   # OR use VS Code Live Server extension
+   npm run dev
    ```
+
+6. **Access the Application**
+   - Client-only mode: `http://localhost:5173` (Vite dev server)
+   - Full-stack mode: `http://localhost:8080` (with OAuth server on port 3000)
 
 ## Project Structure
 
@@ -167,7 +173,40 @@ For cloud sync development, you need to set up OAuth credentials for the cloud p
 4. **Get Your App Credentials:**
    - Note the App key (Client ID) and App secret (Client Secret)
 
-## Development Workflow
+## Build Workflow
+
+The application uses a build-time environment variable to control feature inclusion:
+
+### Build Modes
+
+**Client-Only Build:**
+```bash
+# Build without cloud sync features
+./deploy-client.sh
+
+# Or manually:
+cd client
+VITE_SERVER_FEATURES_ENABLED=false npm run build
+```
+
+**Server-Enabled Build:**
+```bash
+# Build with cloud sync features
+./deploy-server.sh
+
+# Or manually:
+cd client
+VITE_SERVER_FEATURES_ENABLED=true npm run build
+```
+
+### Build Process
+
+1. **Environment Variable Processing**: Vite loads environment variables from the project root
+2. **Feature Gating**: Code inside `if (SERVER_FEATURES_ENABLED)` blocks is conditionally included
+3. **Tree Shaking**: Unused code is automatically removed from the final bundle
+4. **Output**: Built files are placed in `client/dist/` directory
+
+### Development Workflow
 
 1. **Feature Branches**
 
@@ -179,8 +218,9 @@ For cloud sync development, you need to set up OAuth credentials for the cloud p
    - Test features across multiple browsers
    - Test PWA installation
    - Test offline functionality
-   - Test OAuth flows with both providers
+   - Test OAuth flows with both providers (server mode only)
    - For date transitions, use the test date feature in About dialog
+   - Test both client-only and server-enabled builds
 
 3. **Code Style**
 
@@ -188,6 +228,7 @@ For cloud sync development, you need to set up OAuth credentials for the cloud p
    - Use ES6+ features, but maintain compatibility
    - Document functions with JSDoc comments
    - Follow the established module structure
+   - Use feature gating for cloud sync functionality
 
 4. **Committing Changes**
 
@@ -198,6 +239,7 @@ For cloud sync development, you need to set up OAuth credentials for the cloud p
 5. **Pull Requests**
    - Create a PR to merge your feature branch
    - Include a description of changes and testing performed
+   - Test both deployment modes if changes affect cloud sync features
    - Test both client and server components
 
 ## Developer Tools & Testing Features

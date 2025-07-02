@@ -47,6 +47,8 @@ This step asks whether you want to enable cloud synchronization to access your d
 
 **Note**: You can always enable cloud sync later from the Settings menu if you choose not to enable it during setup.
 
+**Important**: Cloud sync features are only available when the app is deployed in server-enabled mode. If you're using a client-only deployment (like the hosted demo), this step will be skipped automatically.
+
 **Actions**: Select your preference and click "Continue".
 
 ### Step 4: Cloud Provider (Conditional)

@@ -10,6 +10,8 @@ Cloud synchronization allows you to:
 - Automatically back up your data to the cloud
 - Seamlessly continue tracking regardless of which device you use
 
+**Note**: Cloud sync features are only available when the app is deployed in server-enabled mode. Client-only deployments (like the hosted demo) do not include cloud sync functionality.
+
 ## Supported Providers
 
 Currently, the app supports two cloud storage providers:
