@@ -64,6 +64,31 @@ MIND Diet Tracker
 
 ## Build System
 
+### Feature Gating Mechanism
+
+The application uses a sophisticated build-time feature gating system to control which features are included in the final bundle:
+
+#### Environment Variable Control
+- **`VITE_SERVER_FEATURES_ENABLED`**: Controls whether cloud sync features are included
+- **Build-time Constants**: Environment variables are converted to build-time constants for security and performance
+- **Tree Shaking**: Unused cloud sync code is automatically removed when features are disabled
+
+#### Build-time vs Runtime Variables
+- **Build-time Constants**: `__SERVER_FEATURES_ENABLED__`, `__DEV_MODE__`, `__DEMO_MODE__`
+  - Set during the build process and embedded in the final bundle
+  - Cannot be changed after deployment
+  - Used for feature gating and conditional code inclusion
+- **Runtime Variables**: `VITE_*` variables available to client code
+  - Can be changed between deployments
+  - Used for configuration that might vary between environments
+
+#### How Feature Gating Works
+1. **Build Process**: Vite reads `VITE_SERVER_FEATURES_ENABLED` from environment
+2. **Constant Generation**: Creates `__SERVER_FEATURES_ENABLED__` build-time constant
+3. **Code Inclusion**: Conditionally includes cloud sync modules based on the constant
+4. **Tree Shaking**: Removes unused code when features are disabled
+5. **Bundle Optimization**: Results in smaller, faster bundles for client-only deployments
+
 ### Deployment Modes
 
 The application supports two deployment modes controlled by the `VITE_SERVER_FEATURES_ENABLED` environment variable:
@@ -150,9 +175,52 @@ client/dist/
 
 ## Server-Side Architecture
 
-The application now includes a server-side component for handling OAuth authentication flows. This provides enhanced security and reliability for cloud synchronization.
+The application includes a server-side component that handles OAuth authentication flows for cloud synchronization. This provides enhanced security, reliability, and maintainability compared to client-side OAuth implementations.
 
-### OAuth Server (server/server.js)
+### Architecture Benefits
+
+#### Security Improvements
+- **Server-side Token Exchange**: OAuth client secrets are never exposed to the client
+- **Secure Token Storage**: Tokens are handled server-side during the exchange process
+- **Reduced Attack Surface**: Client-side code doesn't need to handle sensitive OAuth operations
+
+#### Reliability Enhancements
+- **Centralized Error Handling**: Consistent error handling across all OAuth providers
+- **Token Refresh Management**: Server handles token refresh with proper error recovery
+- **Logging and Monitoring**: Comprehensive server-side logging for debugging
+
+#### Maintainability
+- **Provider Agnostic**: Easy to add new cloud providers
+- **Consistent API**: Standardized OAuth flow across providers
+- **Environment Configuration**: Centralized configuration management
+
+### OAuth Server Implementation
+
+#### Technology Stack
+- **Runtime**: Node.js (version 18 or higher)
+- **Framework**: Express.js
+- **HTTP Client**: Axios for OAuth token exchanges
+- **Logging**: Custom logger with configurable levels
+- **CORS**: Cross-origin resource sharing for client communication
+
+#### File Structure
+```
+server/
+├── server.js          # Main Express server with OAuth endpoints
+├── logger.js          # Server-side logging implementation
+└── package.json       # Server dependencies
+```
+
+#### Dependencies
+```json
+{
+  "express": "^4.19.2",
+  "axios": "^1.7.2",
+  "cors": "^2.8.5"
+}
+```
+
+### OAuth Endpoints
 
 The Express.js server handles OAuth flows for both Google Drive and Dropbox:
 
@@ -191,6 +259,108 @@ The server implements standard OAuth 2.0 flows:
 2. **Provider Redirect**: Server redirects to cloud provider with proper parameters
 3. **Token Exchange**: Server exchanges authorization code for access and refresh tokens
 4. **Client Return**: Server redirects back to client with tokens for secure storage
+
+#### Google Drive OAuth Endpoints
+
+**Authentication Initiation:**
+```
+GET /api/gdrive/auth?state={state}
+```
+- **Parameters**: `state` (optional) - Random string for CSRF protection
+- **Response**: Redirects to Google OAuth authorization page
+- **Functionality**: Constructs Google OAuth URL with proper parameters
+
+**OAuth Callback:**
+```
+GET /api/gdrive/callback?code={code}&state={state}
+```
+- **Parameters**: `code` - Authorization code from Google, `state` (optional) - CSRF protection
+- **Response**: Redirects to client with tokens in URL parameters
+- **Functionality**: Exchanges authorization code for access and refresh tokens
+
+**Token Refresh:**
+```
+POST /api/gdrive/refresh
+Content-Type: application/json
+{
+  "refresh_token": "refresh_token_here"
+}
+```
+- **Response**: `{ "access_token": "new_token", "expires_in": 3600 }`
+- **Functionality**: Uses refresh token to obtain new access token
+
+#### Dropbox OAuth Endpoints
+
+**Authentication Initiation:**
+```
+GET /api/dropbox/auth?state={state}
+```
+- **Parameters**: `state` (optional) - Random string for CSRF protection
+- **Response**: Redirects to Dropbox OAuth authorization page
+- **Functionality**: Constructs Dropbox OAuth URL with app folder access
+
+**OAuth Callback:**
+```
+GET /api/dropbox/callback?code={code}&state={state}
+```
+- **Parameters**: `code` - Authorization code from Dropbox, `state` (optional) - CSRF protection
+- **Response**: Redirects to client with tokens in URL parameters
+- **Functionality**: Exchanges authorization code for access and refresh tokens
+
+**Token Refresh:**
+```
+POST /api/dropbox/refresh
+Content-Type: application/json
+{
+  "refresh_token": "refresh_token_here"
+}
+```
+- **Response**: `{ "access_token": "new_token", "expires_in": 14400 }`
+- **Functionality**: Uses refresh token to obtain new access token
+
+#### Security Features
+
+**Sensitive Data Masking:**
+- Comprehensive masking of OAuth tokens, authorization codes, and client secrets in logs
+- Automatic detection and masking of sensitive data in log output
+
+**CORS Configuration:**
+- Configured to allow cross-origin requests from the client application
+- Enables PWA to communicate with OAuth server
+
+**Request Logging:**
+- All requests logged with sensitive data protection
+- Includes user agent, IP address, and masked query parameters
+
+#### Error Handling
+
+**OAuth Error Responses:**
+- User-friendly error handling with appropriate HTTP status codes
+- Redirects back to client with error information when OAuth flows fail
+
+**Token Refresh Error Handling:**
+- Returns appropriate HTTP status codes (400 for missing tokens, 401 for failed refresh)
+- Logs detailed error information for debugging
+
+#### Logging
+
+**Log Levels:**
+- Configurable levels (ERROR, WARN, INFO, DEBUG)
+- Automatic level selection based on development mode
+
+**Log Configuration:**
+- Timestamp display and color coding for development environments
+- Automatic sensitive data masking
+
+**Example Log Output:**
+```
+[INFO] Server starting with log level: INFO
+[INFO] --- Server Environment Variables ---
+[DEBUG] DROPBOX_CLIENT_ID: ***SET***
+[DEBUG] GOOGLE_CLIENT_ID: ***SET***
+[INFO] --- End Server Environment ---
+[INFO] MIND PWA OAuth server listening on port 3000
+```
 
 ### Docker Configuration
 

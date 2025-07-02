@@ -1,46 +1,38 @@
 ## Installing the Application
 
-This guide provides detailed instructions for installing and setting up the MIND Diet Tracker application, both for end users and for developers who want to self-host the application.
+This guide provides detailed instructions for installing and setting up the MIND Diet Tracker application.
 
-## End User Installation
+## For End Users
 
-As a Progressive Web App (PWA), the MIND Diet Tracker can be used directly in your browser or installed on your device for offline use.
+If you want to use the MIND Diet Tracker app, you have several options:
 
-### Browser Access
+### Option 1: Use the Hosted Demo (Recommended for Most Users)
 
-1. Open any modern web browser (Chrome, Firefox, Safari, Edge)
-2. Navigate to the app URL
-3. Complete the first-time setup wizard to configure your preferences
-4. Start using the app immediately
+The easiest way to try the app is through the hosted demo:
+- **URL**: [https://mind-pwa-fawn.vercel.app/](https://mind-pwa-fawn.vercel.app/)
+- **Features**: Complete MIND Diet tracking, local data storage, import/export
+- **Limitations**: No cloud sync (client-only deployment)
+- **No Setup Required**: Just open the URL and start using
 
-### Mobile Device Installation
+### Option 2: Install as a PWA
 
-#### For iOS Devices:
+You can install the app on your device for offline use:
 
-1. Open Safari and navigate to the app URL
-2. Tap the Share icon (square with up arrow) at the bottom of the screen
-3. Scroll down and tap "Add to Home Screen"
-4. Give the app a name (or keep the default) and tap "Add"
-5. The app icon will appear on your home screen
-6. When you first open the app, complete the setup wizard to configure your preferences
+#### Mobile Installation
+- **iOS**: Open Safari, navigate to the app URL, tap Share → "Add to Home Screen"
+- **Android**: Open Chrome, navigate to the app URL, tap Menu → "Add to Home Screen"
 
-#### For Android Devices:
+#### Desktop Installation
+- **Chrome/Edge**: Look for the install icon in the address bar
+- **Firefox**: Click the install icon in the address bar
 
-1. Open Chrome and navigate to the app URL
-2. Tap the menu button (⋮) in the upper right corner
-3. Tap "Add to Home Screen" or "Install App"
-4. Follow the prompts to complete installation
-5. The app icon will appear on your home screen
-6. When you first open the app, complete the setup wizard to configure your preferences
+### Option 3: Self-Hosted Instance
 
-### Desktop Installation
+If you have access to a self-hosted instance (provided by your organization or community), simply navigate to the provided URL and follow the setup wizard.
 
-1. Open Chrome, Edge, or another compatible browser
-2. Navigate to the app URL
-3. Look for the install icon in the address bar (often appears as a "+" or computer icon)
-4. Click the icon and follow the prompts to install
-5. The app will open in its own window and be available from your Start menu/Applications folder
-6. When you first open the app, complete the setup wizard to configure your preferences
+## For Developers and Self-Hosting
+
+If you want to host your own instance of the MIND Diet Tracker, follow the instructions below.
 
 ## Self-Hosting Setup
 
@@ -310,6 +302,95 @@ To enable cloud synchronization, you need to set up API credentials for the clou
 | `NODE_ENV` | No | Environment (default: development) | `production` |
 
 *Required only for server-enabled mode with cloud synchronization
+
+### Deployment Platform Guides
+
+#### Static Hosting Platforms (Client-Only)
+
+**Vercel/Netlify:**
+- Build Command: `npm run build`
+- Output Directory: `client/dist`
+- Root Directory: `client`
+- Environment Variables: Set `VITE_SERVER_FEATURES_ENABLED=false`
+
+**GitHub Pages:**
+- Build the client-only version locally first
+- Upload contents of `client/dist` to your repository
+- Enable GitHub Pages in repository settings
+
+#### NAS/Home Server (Client-Only)
+
+**Synology NAS:**
+- Use the provided deployment scripts: `./deploy-client.sh`
+- Files are automatically copied to `/volume1/web/mind-pwa-deploy/`
+- Configure your NAS web server to serve from this directory
+
+**Docker (Client-Only):**
+```bash
+./deploy-client.sh
+./start-client-only.sh
+```
+
+#### Full-Stack Deployment (Server-Enabled)
+
+**Docker Compose (Recommended):**
+```bash
+./deploy-server.sh
+./start-server.sh
+```
+
+**Traditional VPS:**
+- Follow the traditional web server deployment instructions above
+- Ensure HTTPS is configured for OAuth functionality
+- Set up proper firewall rules for ports 80, 443, and 3000
+
+## Security and Privacy
+
+### Data Storage and Privacy
+
+The MIND Diet Tracker is designed with privacy as a core principle:
+
+#### Local Data Storage
+- **Default Behavior**: All data is stored locally on your device by default
+- **No Account Required**: You can use the app without creating any accounts
+- **No Data Transmission**: No personal data is sent to external servers unless you explicitly enable cloud sync
+
+#### Cloud Synchronization (Optional)
+- **Your Data, Your Control**: Cloud sync is completely optional and disabled by default
+- **Personal Cloud Storage**: If enabled, data is stored in your personal cloud account (Google Drive or Dropbox)
+- **Limited Access**: The app only accesses the specific app folder in your cloud account
+- **No Third-Party Access**: Data is never shared with third parties beyond your chosen cloud provider
+
+#### OAuth Security
+- **Server-Side Token Exchange**: OAuth client secrets are never exposed to your browser
+- **Secure Token Storage**: Authentication tokens are stored locally and handled securely
+- **Automatic Token Refresh**: Tokens are automatically refreshed when needed
+- **No Persistent Server Storage**: The server does not store your data or tokens
+
+#### Privacy Features
+- **No Analytics**: The app does not collect usage analytics or tracking data
+- **No Advertising**: No ads or tracking scripts are included
+- **Open Source**: The complete source code is available for review
+- **Local Processing**: All data processing happens on your device
+
+### Security Considerations for Self-Hosting
+
+If you're self-hosting the application:
+
+#### HTTPS Requirements
+- **Production Requirement**: OAuth providers require HTTPS in production
+- **SSL Certificate**: Ensure you have a valid SSL certificate for your domain
+- **Secure Headers**: The application includes security headers for enhanced protection
+
+#### Environment Variables
+- **Secure Storage**: Store OAuth credentials securely in environment variables
+- **No Hardcoding**: Never hardcode sensitive credentials in the source code
+- **Access Control**: Limit access to your server and environment configuration
+
+#### Network Security
+- **Firewall Configuration**: Configure firewalls to allow only necessary ports
+- **Regular Updates**: Keep your server and dependencies updated
+- **Monitoring**: Monitor server logs for unusual activity
 
 ## Troubleshooting Installation Issues
 

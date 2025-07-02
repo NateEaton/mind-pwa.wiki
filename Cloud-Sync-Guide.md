@@ -10,7 +10,9 @@ Cloud synchronization allows you to:
 - Automatically back up your data to the cloud
 - Seamlessly continue tracking regardless of which device you use
 
-**Note**: Cloud sync features are only available when the app is deployed in server-enabled mode. Client-only deployments (like the hosted demo) do not include cloud sync functionality.
+**Important**: Cloud sync features are only available when the app is deployed in server-enabled mode. Client-only deployments (like the hosted demo) do not include cloud sync functionality.
+
+If you're using the hosted demo or a client-only deployment, you can still use the app's import/export features to transfer data between devices manually.
 
 ## Supported Providers
 
@@ -35,6 +37,25 @@ The cloud synchronization system uses a server-side OAuth architecture for enhan
 - **Server**: Express.js server manages OAuth authentication flows
 - **Security**: OAuth tokens are handled server-side, reducing client-side security risks
 - **Reliability**: Automatic token refresh and error handling
+
+### Server-Side OAuth Flow
+
+The authentication process works as follows:
+
+1. **Client Initiation**: User clicks "Connect" in the app
+2. **Server Redirect**: App redirects to the server's OAuth endpoint (`/api/gdrive/auth` or `/api/dropbox/auth`)
+3. **Provider Authentication**: Server redirects to the cloud provider's OAuth page
+4. **User Authorization**: User grants permissions to the app
+5. **Provider Callback**: Provider redirects back to the server with authorization code
+6. **Token Exchange**: Server exchanges code for access and refresh tokens (client secrets never exposed)
+7. **Client Return**: Server redirects back to the app with tokens
+8. **Secure Storage**: App stores tokens locally for future use
+
+This architecture provides several advantages over client-side OAuth:
+- **Enhanced Security**: Client secrets are never exposed to the browser
+- **Better Error Handling**: Centralized error management and user-friendly redirects
+- **Token Management**: Server handles token refresh and validation
+- **Provider Consistency**: Standardized OAuth flow across all providers
 
 ## Enabling Cloud Sync
 

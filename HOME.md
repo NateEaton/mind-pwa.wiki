@@ -5,7 +5,6 @@ Welcome to the MIND Diet Tracker Wiki! This wiki provides detailed documentation
 - [About the MIND Diet](About-the-MIND-Diet)
 - [Features](Features)
 - [User Guide](User-Guide)
-- [Setup Wizard Guide](Setup-Wizard-Guide)
 - [Cloud Sync Guide](Cloud-Sync-Guide)
 - [Installation Guide](Installation-Guide)
 - [Technical Documentation](Technical-Documentation)
