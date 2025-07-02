@@ -53,7 +53,7 @@
   - [Environment Variables Reference](Installation-Guide#environment-variables-reference)
   - [Troubleshooting Installation Issues](Installation-Guide#troubleshooting-installation-issues)
 
-**Technical Documentation**
+**Technical Topics**
 - [Technical Documentation](Technical-Documentation)
   - [Architecture Overview](Technical-Documentation#architecture-overview)
   - [Feature Gating Mechanism](Technical-Documentation#feature-gating-mechanism)
