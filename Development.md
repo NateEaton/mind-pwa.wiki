@@ -130,48 +130,27 @@ To test OAuth flows in development:
 
 ## Cloud Providers Configuration
 
-For cloud sync development, you need to set up OAuth credentials for the cloud providers.
+To develop or test cloud synchronization features, you must obtain API credentials from Google and/or Dropbox and add them to your root `.env` file.
 
-### Google Drive API Setup
+```
+bash
+# .env file
 
-1. **Create a Google Cloud Project:**
-   - Go to the [Google Cloud Console](https://console.cloud.google.com/)
-   - Create a new project
-   - Note your Project ID
+# Required for server-enabled mode
+APP_BASE_URL=http://localhost:8080
 
-2. **Enable the Google Drive API:**
-   - In your project, go to "APIs & Services" > "Library"
-   - Search for "Google Drive API" and enable it
+# --- Google Drive ---
+# Obtain from Google Cloud Console
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
 
-3. **Create OAuth Credentials:**
-   - Go to "APIs & Services" > "Credentials"
-   - Click "Create Credentials" > "OAuth client ID"
-   - Set the application type to "Web application"
-   - Add your development URL to "Authorized JavaScript origins": `http://localhost:8080`
-   - Add your callback URL to "Authorized redirect URIs": `http://localhost:8080/api/gdrive/callback`
-   - Save and note your Client ID and Client Secret
+# --- Dropbox ---
+# Obtain from Dropbox Developer Console
+DROPBOX_CLIENT_ID=your_dropbox_app_key
+DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
+```
 
-### Dropbox API Setup
-
-1. **Create a Dropbox App:**
-   - Go to the [Dropbox Developer Console](https://www.dropbox.com/developers/apps)
-   - Click "Create app"
-   - Choose "Scoped access" API
-   - Choose "App folder" access type
-   - Name your app and click "Create app"
-
-2. **Configure Permissions:**
-   - In the app settings, under "Permissions", select:
-     - files.metadata.read
-     - files.metadata.write
-     - files.content.read
-     - files.content.write
-
-3. **Configure Redirect URIs:**
-   - Add your development callback URL: `http://localhost:8080/api/dropbox/callback`
-
-4. **Get Your App Credentials:**
-   - Note the App key (Client ID) and App secret (Client Secret)
+For a complete, step-by-step walkthrough on how to create these API credentials and configure the correct redirect URIs for development, please see the Cloud Provider API Setup section in the Installation Guide.
 
 ## Build Workflow
 

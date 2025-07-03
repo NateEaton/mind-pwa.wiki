@@ -202,6 +202,8 @@ The Daily view is where you'll record your daily food consumption:
      - **Yellow**: Approaching limit
      - **Red**: Limit exceeded
 
+  >Note: The badge color updates dynamically. It calculates if you are on track based on a pro-rated target for the current day of the week, not just the final weekly goal.
+
 ### Viewing Serving Information
 
 1. Tap the ⓘ icon next to any food group name.

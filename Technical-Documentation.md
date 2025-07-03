@@ -15,6 +15,7 @@ MIND Diet Tracker
 │   │   ├── stateManager.js         - Centralized state management
 │   │   ├── eventHandlers.js        - Event handling and user interactions
 │   │   ├── settingsManager.js      - Settings and configuration management
+│   │   ├── themeManager.js         - Light/dard theme management
 │   │   ├── setupWizard.js          - First-time user setup wizard
 │   │   ├── historyModalManager.js  - Historical data editing functionality
 │   │   ├── importExportManager.js  - Data import/export operations
@@ -26,6 +27,7 @@ MIND Diet Tracker
 │   │   ├── components.js          - Reusable UI components
 │   │   └── templates.js           - HTML templates for dynamic content
 │   ├── Utilities (utils/)
+│   │   ├── config.js              - Expose environment variables to app
 │   │   ├── appUtils.js            - General application utilities
 │   │   └── dateUtils.js           - Date manipulation and formatting
 │   ├── Cloud Synchronization (cloudSync/)
@@ -42,7 +44,8 @@ MIND Diet Tracker
 │   ├── Web Components
 │   │   ├── app.js                 - Main application entry point
 │   │   ├── index.html             - Main application HTML
-│   │   └── style.css             - Application styling
+│   │   ├── icons/                 - Application icons
+│   │   └── style.css              - Application styling
 │   └── PWA Components
 │       ├── serviceWorker.js       - Offline functionality
 │       ├── manifest.json          - PWA installation configuration
@@ -52,13 +55,23 @@ MIND Diet Tracker
 │   ├── logger.js                  - Server-side logging
 │   └── package.json               - Server dependencies
 ├── Infrastructure
+│   ├── .env                       - Build-time environment variable definitions
+│   ├── src/vite.config.js         - VITE configuration
+│   ├── scripts/pre-commit.example    - Example for controlling update-version.cjs during commit
+│   ├── scripts/update-version.cjs    - Update version.json during commit 
 │   ├── docker-compose.yml         - Docker deployment configuration
+│   ├── docker-compose.client-only.yml  - Docker deployment configuration for client-only deployment
 │   ├── nginx/nginx.conf           - Nginx reverse proxy configuration
-│   └── deploy-nas.sh              - Deployment script
+│   ├── nginx/nginx.client-only.conf    - Nginx reverse proxy configuration for client-only deployment
+│   ├── deploy-server.sh           - Deployment script for server-enabled 
+│   ├── deploy-client.sh           - Deployment script for client-only 
+│   ├── start-server.sh            - Container management script for server-enabled deployment
+│   └── start-client-only.sh       - Container management script for client-only deployment 
 └── Documentation
     ├── README.md                  - Project overview
     ├── LICENSE                    - GPL v3 license
     ├── screenshots/               - Application screenshots
+    ├── docs/index.html            - Github Pages web page for application
     └── wiki/                      - Complete documentation
 ```
 
@@ -473,7 +486,7 @@ The state manager recognizes these primary action types:
 | `INITIALIZE_STATE` | Set initial state values |
 | `SET_SELECTED_TRACKER_DATE` | Set the date being viewed in the tracker |
 | `UPDATE_DAILY_COUNT` | Modify a daily food count |
-| `UPDATE_WEEKLY_COUNT` | Modify a weekly food count |
+| `RECALCULATE_WEEKLY_TOTALS` | Recalculate weekly food counts from daily totals |
 | `RESET_DAILY_COUNTS` | Zero out all daily counts |
 | `RESET_WEEKLY_COUNTS` | Zero out all weekly counts |
 | `SET_CURRENT_DAY` | Update the current day |

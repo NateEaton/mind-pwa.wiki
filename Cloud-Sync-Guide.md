@@ -83,19 +83,6 @@ If you've already completed the initial setup, you can enable cloud sync through
 7. Follow the authentication prompts for your selected provider
 8. Once authenticated, the status will change to "Connected"
 
-## Authentication Flow
-
-The authentication process works as follows:
-
-1. **Initiation**: User clicks "Connect" in the app
-2. **Redirect**: App redirects to the server's OAuth endpoint
-3. **Provider Auth**: Server redirects to the cloud provider's OAuth page
-4. **Authorization**: User grants permissions to the app
-5. **Callback**: Provider redirects back to the server with authorization code
-6. **Token Exchange**: Server exchanges code for access and refresh tokens
-7. **Return**: Server redirects back to the app with tokens
-8. **Storage**: App stores tokens locally for future use
-
 ## Sync Behavior
 
 Once enabled, cloud sync works as follows:
@@ -124,9 +111,9 @@ The app automatically manages OAuth tokens:
 
 If you make changes on multiple devices while offline, the app uses the following rules to resolve conflicts:
 
-- For food counts, the higher value wins
-- For date-related changes, the most recent change wins
-- When a week is reset on one device but not another, the reset takes precedence
+- Most Recent Data Wins: For most data, the change with the most recent timestamp is kept.
+- Higher Value for Counts: If timestamps are identical, the higher food count is chosen to avoid losing logged servings.
+- Resets Take Precedence: A weekly reset on one device will override data entered on another device for that same week.
 
 ## Network Constraints
 

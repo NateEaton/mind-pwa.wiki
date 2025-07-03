@@ -61,6 +61,8 @@ The easiest way to self-host the MIND Diet Tracker is using Docker, which handle
 
 #### Step-by-Step Setup
 
+> **Note on Volume Paths:** The provided deployment scripts and `docker-compose.yml` files use volume paths (e.g., `/volume1/web/...`) configured for a Synology NAS environment. You may need to adjust these paths to match your server's directory structure.
+
 1. **Get the Code:**
    ```bash
    git clone https://github.com/NateEaton/mind-pwa.git
@@ -302,6 +304,8 @@ To enable cloud synchronization, you need to set up API credentials for the clou
 | `NODE_ENV` | No | Environment (default: development) | `production` |
 
 *Required only for server-enabled mode with cloud synchronization
+
+> **Note on Base URLs:** `APP_BASE_URL` is used by the Node.js server for OAuth redirects. The client-side build process uses the corresponding `VITE_APP_BASE_URL`. In a server-enabled deployment, both should be set to your application's public domain (e.g., `https://yourdomain.com`).
 
 ### Deployment Platform Guides
 
