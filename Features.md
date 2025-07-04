@@ -2,149 +2,165 @@
 
 The MIND Diet Tracker is designed to make tracking your adherence to the MIND Diet simple and effective. This page outlines the key features and functionality of the application.
 
+**Deployment Types**: The app supports two deployment types:
+- **Client-Only Deployment**: Perfect for personal use with local data storage and import/export capabilities (like the hosted demo)
+- **Server-Enabled Deployment**: Includes all client-only features plus cloud synchronization across devices
+
+Features marked with 🌐 require server-enabled deployment and are not available in client-only deployments or the demo version.
+
 ## Core Features
 
-- **Setup Wizard**: First-time guided setup for preferences and cloud sync configuration.
-- **Daily Tracking**: Easily record your daily servings of each MIND Diet food group for any day in the current week.  
-- **Date Navigation**: A horizontal navigation bar at the top of the Daily view allows you to select a specific date within the current week.
-- **Weekly Summary**: Monitor your progress toward targets with visual indicators.
-- **Historical Data**: Review past weeks to track long-term adherence patterns.
-- **Edit Historical Daily Details**: Modify daily entries for previous weeks through the History view.
-- **Food Information**: Access serving size guidelines for each food group.
-- **Cloud Synchronization**: Keep your data consistent across multiple devices (optional).
-- **Import/Export Tools**: Create backups or transfer data between devices.
-- **Offline Capability**: Use all features without an internet connection.
-- **Material Design Icons**: Uses Material Design Icons for a cleaner and modern look.
+The app provides everything you need to track your MIND Diet progress:
 
-## Edit Functionality
+- **Setup Wizard**: First-time guided configuration for week start preference, theme selection, and cloud sync options 🌐
+- **Daily Tracking**: Record your daily servings of each MIND Diet food group for any day in the current week  
+- **Weekly Summary**: Monitor your progress toward targets with visual indicators and color coding
+- **Historical Data**: Review past weeks to track long-term adherence patterns and see your progress over time
+- **Food Information**: Access serving size guidelines and examples for each food group with a simple tap
+- **Offline Capability**: Use all features without an internet connection - perfect for meal prep or dining out
+- **Week Start Customization**: Choose whether your week starts on Sunday or Monday to match your lifestyle
+- **Material Design Icons**: Clean, modern interface that's easy to navigate
 
-The app allows you to edit your tracking data:
+## Daily Usage Features
 
-- **Historical Daily Details**: Modify historical data by going to a prior week in the History View. Use the edit button to launch the editor where you can modify food servings for any day of that week.
-- All saved edits are automatically synchronized if cloud sync is enabled.
+### Date Navigation and Tracking
 
-## Offline Functionality
+**How it works**: A horizontal navigation bar at the top of the Daily view allows you to select any date within the current week. This makes it easy to log yesterday's meals or plan ahead for tomorrow.
 
-As a Progressive Web App (PWA), the MIND Diet Tracker works without an internet connection:
+**Why it matters**: Life doesn't always happen in real-time. You might forget to log your breakfast until dinner, or want to plan your meals for the week ahead.
 
-- After first visit, app is cached locally
-- All tracking features remain available offline
-- Data syncs automatically when connection resumes
-- Full functionality with or without internet connection
+### Edit Functionality
 
-## Color Coding System
+**Current Week**: Use the + and - buttons to adjust your daily food counts as you eat throughout the day.
 
-The MIND Diet Tracker uses color coding to help you quickly assess your progress. The color coding behaves differently in each view:
+**Past Weeks**: Access the History view to modify daily entries for previous weeks. Click the "Edit" button next to any past week to open the daily editor.
 
-### Daily Tracker View
+**Why it matters**: Mistakes happen, and sometimes you remember that extra handful of nuts you had after you've already moved on to the next week.
 
-In the Daily Tracker view, each food group item displays a weekly count badge that shows your progress, a small circular badge with the current weekly total. These badges are color-coded to provide at-a-glance feedback:
+**Automatic Sync** 🌐: All saved edits are automatically synchronized across your devices if you have cloud sync enabled (server-enabled deployments only).
 
-| Status | Badge Color | Target/Limit | Meaning |
-|--------|-------------|:------------:|---------|
-| In Progress | Light Green | ✅ 🚫 | Default state |
-| Target Met | Dark Green | ✅ | Weekly target has been met or exceeded |
-| Near Limit | Yellow/Orange | 🚫 | Within 1 serving of reaching the limit |
-| Limit Exceeded | Red | 🚫 | The recommended limit has been exceeded |
+### Color Coding System
 
-The badge colors update immediately as you increment or decrement the daily counts, helping you stay aware of your weekly progress while making daily entries.
+The app uses intuitive color coding to help you quickly assess your progress:
 
-Note that the color of the badge is dynamically calculated based on your current progress and the day of the week - for example, if a food item has a weekly target of 7 servings (1 per day), the badge will turn green once you've reached the prorated target for the current day (e.g., 3 servings by Wednesday).
+#### Daily Tracker View
 
-### Weekly Summary View (Current Week)
+Each food group displays a weekly count badge (small circular badge) showing your current progress:
 
-In the Weekly Summary view for the current week in progress:
+| Status | Badge Color | Target/Limit | What it means |
+|--------|-------------|:------------:|---------------|
+| In Progress | Light Green | ✅ 🚫 | You're on track but haven't reached your target yet |
+| Target Met | Dark Green | ✅ | Congratulations! You've met or exceeded your weekly target |
+| Near Limit | Yellow/Orange | 🚫 | Careful - you're close to your recommended weekly limit |
+| Limit Exceeded | Red | 🚫 | You've exceeded the recommended limit for this food group |
 
-#### ✅ For Positive Target Foods (foods to consume)
-| Status | Color | Meaning |
-|--------|-------|---------|
-| In Progress | White | Below target |
-| Target Met | Green | Target met or exceeded |
+**Why it matters**: You can see at a glance whether you need more leafy greens this week or if you should ease up on the red meat, without doing any mental math.
 
-#### 🚫 For Limited Foods (foods to restrict)
-| Status | Color | Meaning |
-|--------|-------|---------|
-| In Progress | White | Two or more servings below limit (good) |
-| Near Limit | Yellow | One serving below or at limit (caution) |
-| Limit Exceeded | Red | Exceeded limit (warning) |
+#### History View (Completed Weeks)
 
-In the current week view, items remain white until they reach their target (positive foods) or approach/exceed their limit (limited foods).
+For past weeks, the color coding shows your final results:
 
-### History View (Completed Weeks)
+**✅ For Beneficial Foods (foods to eat more of)**
+- **Green**: You met your target - great job!
+- **Red**: You didn't reach your target - room for improvement
 
-In the History view for completed weeks:
+**🚫 For Foods to Limit (foods to eat less of)**
+- **Green**: You stayed below the limit - excellent restraint!
+- **Yellow**: You got close to the limit but didn't exceed it
+- **Red**: You exceeded the recommended limit
 
-#### ✅ For Positive Target Foods (foods to consume)
-| Status | Color | Meaning |
-|--------|-------|---------|
-| Target Met | Green | Target was met or exceeded |
-| Target Not Met | Red | Target not met for the week |
+## Advanced Features
 
-#### 🚫 For Limited Foods (foods to restrict)
-| Status | Color | Meaning |
-|--------|-------|---------|
-| Below Limit | Green | Stayed below limit (good) |
-| Near Limit | Yellow | Approached limit but didn't exceed |
-| Limit Exceeded | Red | Exceeded limit (warning) |
+### Week Start Customization
 
-## Automatic Resets and Archiving
+**Choose your weekly rhythm**: Configure whether your week starts on Sunday or Monday:
 
-### Daily Reset
+- **Sunday Start**: Traditional week start, common in North America - weekly tracking resets Sunday at midnight
+- **Monday Start**: ISO standard week start, common in Europe and many other regions - weekly tracking resets Monday at midnight
 
-The app automatically advances to the next day within current week at midnight local time:
+**Why it matters**: Your weekly nutrition goals should align with how you think about your week. If you meal prep on Sundays and think of Monday as a "fresh start," set Monday as your week start. If your weekend feels like the end of your week, Sunday start might feel more natural.
 
-### Weekly Archiving
+**Important**: If you use the app on multiple devices, ensure this setting matches across all devices for consistent data interpretation.
 
-At the start of each week (midnight local time Saturday night / Sunday morning by default):
+### Theme Selection
 
+**Choose your preferred appearance**:
+- **Light Theme**: Clean, bright interface perfect for daytime use
+- **Dark Theme**: Easy on the eyes for evening tracking or low-light environments  
+- **Auto Mode**: Automatically switches between light and dark based on your device's system settings
+
+**Why it matters**: Whether you're logging your morning smoothie in bright sunlight or tracking your evening meal in bed, the app adapts to your environment and preferences.
+
+### Automatic Resets and Archiving
+
+**Daily Reset**: The app automatically advances to the next day at midnight local time:
+- Daily food counts remain preserved in history
+- The current date advances to the next day
+- Date navigation updates to show the new current day
+- Weekly totals continue to accumulate until the week ends
+
+**Weekly Archiving**: At the start of each week (midnight Saturday night/Sunday morning by default):
 - Weekly data from the previous week is automatically archived
 - A new week begins with zeroed counters
-- Previous week becomes accessible in History view
+- Previous week becomes accessible in the History view
 
-## Data Storage and Synchronization
+**Why it matters**: You never have to worry about manually resetting anything or losing your progress. The app handles all the housekeeping so you can focus on your nutrition goals.
 
-### Local Storage
+### Data Management
 
-All data is stored locally on your device by default:
+#### Local Storage (Always Available)
+Your data is stored securely on your device by default:
+- **Daily and weekly progress**: Stored in your browser's local storage for quick access
+- **Historical data**: Stored in your device's database for long-term tracking
+- **No account required**: Start tracking immediately without any registration
 
-- Daily and weekly state in localStorage
-- Historical data in IndexedDB
-- No account required
+#### Import/Export Tools
 
-### Cloud Synchronization (Optional)
+**Perfect for client-only deployments**: These tools provide data portability when cloud sync isn't available:
 
-You can optionally enable cloud synchronization to keep your data consistent across multiple devices:
+**Export your data**: Creates a complete backup file (JSON format) that you can:
+- Save to your device for safekeeping
+- Transfer to a new device or browser
+- Keep as a personal archive of your nutrition journey
 
-- **Supported providers**:
+**Import data**: Restore from a backup file with intelligent merging:
+- **Same day**: Replaces your current day's data with the imported data
+- **Same week**: Updates your current week while preserving other daily values  
+- **Past weeks**: Adds historical data without affecting your current tracking
 
-  - Google Drive (data stored in your personal AppData folder)
-  - Dropbox (data stored in your personal app folder)
+**Why it matters**: Your nutrition data is valuable personal information. You should always have control over it and the ability to back it up or move it between devices. For client-only deployments, this is your primary method for data portability.
 
-- **Sync behavior**:
+## Connectivity Features
 
-  - Automatic sync when app is opened
-  - Automatic sync when device goes online after being offline
-  - Automatic sync before the app is closed
-  - Manual sync available through menu
+### Offline Functionality
 
-- **Conflict resolution**:
+**Complete offline capability**: As a Progressive Web App (PWA), the tracker works perfectly without an internet connection:
+- After your first visit, the app is cached locally on your device
+- All tracking features remain available offline
+- Data syncs automatically when your connection resumes
+- Perfect for travel, commuting, or areas with poor cell service
 
-  - For food counts, the higher value always wins
-  - For date-related changes, the most recent change takes precedence
-  - When a week is reset on one device but not another, the reset takes precedence
+**Why it matters**: Your nutrition tracking shouldn't depend on having a good internet connection. Whether you're meal prepping on a flight or dining out in a basement restaurant, you can always log your food.
 
-- **Network constraints**:
-  - Optional "Sync only on Wi-Fi" setting to conserve mobile data
+### Cloud Synchronization 🌐 (Server-Enabled Deployment Only)
 
-## Import/Export Functionality
+**Cross-device access**: Keep your data consistent across multiple devices (phone, tablet, computer):
 
-The app provides data portability options:
+**Note**: Cloud sync features are only available in server-enabled deployments. Client-only deployments (including the demo) use import/export for data portability instead.
 
-- **Export data** to a JSON file (through menu)
+**Supported providers**:
+- **Google Drive**: Data stored privately in your Google Drive (not visible in your regular Drive files)
+- **Dropbox**: Data stored in a dedicated app folder in your Dropbox account
 
-  - Creates a complete backup of all your tracking data
-  - Can be stored for safekeeping or transferred to another device
+**How sync works**:
+- **Automatic sync**: Happens when you open the app, go online after being offline, and periodically in the background
+- **Manual sync**: Available through the menu when you want to force an immediate sync
+- **Smart conflict resolution**: If you make changes on multiple devices while offline, the app uses intelligent rules to merge your data without losing anything important
 
-- **Import data** from previously exported files (through menu)
-  - Intelligently merges imported data with existing data
-  - Handles various scenarios (same day, same week, past week)
+**Network-friendly options**:
+- **Wi-Fi only mode**: Conserve your mobile data by syncing only when connected to Wi-Fi
+- **Background sync**: Syncs quietly without interrupting your experience
+
+**Why it matters**: Modern life happens across multiple devices. You might start logging breakfast on your phone, check your weekly progress on your tablet, and review your history on your computer. Cloud sync makes this seamless.
+
+**Privacy note**: Cloud sync is entirely optional and user-controlled. The app works perfectly without it, and you can enable or disable it at any time.

@@ -1,4 +1,4 @@
-## Overview of Technology
+# Understanding the MIND Diet Tracker Architecture
 
 This document provides technical details about the MIND Diet Tracker PWA for developers who want to understand, modify, or extend the application.
 
@@ -75,665 +75,387 @@ MIND Diet Tracker
     └── wiki/                      - Complete documentation
 ```
 
-## Build System
+## Feature Gating System
 
-### Feature Gating Mechanism
+The application uses build-time feature gating to create two distinct deployment modes with different capabilities and bundle sizes.
 
-The application uses a sophisticated build-time feature gating system to control which features are included in the final bundle:
+### Build-Time Constants
 
-#### Environment Variable Control
-- **`VITE_SERVER_FEATURES_ENABLED`**: Controls whether cloud sync features are included
-- **Build-time Constants**: Environment variables are converted to build-time constants for security and performance
-- **Tree Shaking**: Unused cloud sync code is automatically removed when features are disabled
+Vite configuration (`client/vite.config.js`) converts environment variables to embedded constants:
 
-#### Build-time vs Runtime Variables
-- **Build-time Constants**: `__SERVER_FEATURES_ENABLED__`, `__DEV_MODE__`, `__DEMO_MODE__`
-  - Set during the build process and embedded in the final bundle
-  - Cannot be changed after deployment
-  - Used for feature gating and conditional code inclusion
-- **Runtime Variables**: `VITE_*` variables available to client code
-  - Can be changed between deployments
-  - Used for configuration that might vary between environments
+```javascript
+define: {
+  __SERVER_FEATURES_ENABLED__: JSON.stringify(env.VITE_SERVER_FEATURES_ENABLED === "true"),
+  __DEV_MODE__: JSON.stringify(env.VITE_DEV_MODE === "true"),
+  __DEMO_MODE__: JSON.stringify(env.VITE_DEMO_MODE === "true"),
+}
+```
 
-#### How Feature Gating Works
-1. **Build Process**: Vite reads `VITE_SERVER_FEATURES_ENABLED` from environment
-2. **Constant Generation**: Creates `__SERVER_FEATURES_ENABLED__` build-time constant
-3. **Code Inclusion**: Conditionally includes cloud sync modules based on the constant
-4. **Tree Shaking**: Removes unused code when features are disabled
-5. **Bundle Optimization**: Results in smaller, faster bundles for client-only deployments
+### Conditional Code Loading
+
+Cloud sync features are conditionally imported based on build-time constants:
+
+```javascript
+// In client code
+if (__SERVER_FEATURES_ENABLED__) {
+  const { CloudSyncManager } = await import('./cloudSync/cloudSync.js');
+  // Initialize cloud sync
+}
+```
 
 ### Deployment Modes
 
-The application supports two deployment modes controlled by the `VITE_SERVER_FEATURES_ENABLED` environment variable:
+**Client-Only Mode** (`VITE_SERVER_FEATURES_ENABLED=false`):
+- Local data storage and import/export
+- Theme management
+- PWA installation and offline use
+- Smaller bundle size (cloud sync code excluded)
 
-#### Client-Only Mode (`VITE_SERVER_FEATURES_ENABLED=false`)
-- **Purpose**: Lightweight deployment without cloud sync features
-- **Use Cases**: Static hosting platforms, NAS deployment, demo environments
-- **Features**: Local data storage, theme selection, import/export
-- **Build Output**: Smaller bundle size due to tree-shaking of cloud sync code
+**Server-Enabled Mode** (`VITE_SERVER_FEATURES_ENABLED=true`):
+- All client-only features
+- Google Drive and Dropbox synchronization
+- OAuth authentication flows
+- Cross-device data consistency
 
-#### Server-Enabled Mode (`VITE_SERVER_FEATURES_ENABLED=true`)
-- **Purpose**: Full-featured deployment with cloud sync capabilities
-- **Use Cases**: Self-hosted instances with OAuth server
-- **Features**: All client-only features plus Google Drive and Dropbox sync
-- **Requirements**: Backend OAuth server and cloud provider credentials
+## Server Architecture
 
-### Vite Build Configuration
+The server component handles OAuth authentication flows using Express.js. It exists solely to keep OAuth client secrets secure and manage token refresh operations.
 
-The client application uses Vite as its build tool for development and production builds.
+### Server Responsibilities
 
-#### Configuration
+- **OAuth Token Exchange**: Converting authorization codes to access/refresh tokens
+- **Token Refresh**: Handling expired access token renewal
+- **Security**: Keeping client secrets server-side and away from browser code
+- **Provider Abstraction**: Unified OAuth handling for Google Drive and Dropbox
 
-The Vite configuration (`client/vite.config.js`) handles:
+### OAuth Flow
 
-- **Environment Variable Loading**: Automatically loads environment variables from the project root
-- **Path Resolution**: Configures module resolution for the project structure
-- **Build Optimization**: Optimizes assets for production deployment
-- **Feature Gating**: Conditionally includes cloud sync code based on `VITE_SERVER_FEATURES_ENABLED`
+1. Client redirects user to `/api/{provider}/auth`
+2. Server redirects to cloud provider OAuth URL
+3. Provider redirects back to `/api/{provider}/callback`
+4. Server exchanges authorization code for tokens
+5. Server redirects client with tokens in URL fragment
+6. Client extracts tokens and stores for API calls
 
-#### Environment Variable Handling
+### API Endpoints
 
-Vite provides built-in environment variable support:
+```
+/api/gdrive/auth       - Initiate Google Drive OAuth
+/api/gdrive/callback   - Handle Google OAuth callback
+/api/gdrive/refresh    - Refresh Google access tokens
 
-- **Client Access**: Variables prefixed with `VITE_` are automatically available to client code
-- **Build-time Replacement**: Environment variables are replaced at build time for security
-- **Configuration Bridge**: `client/src/config.js` makes Vite environment variables available throughout the application
-
-**Key Environment Variables:**
-- `VITE_SERVER_FEATURES_ENABLED`: Controls cloud sync feature inclusion
-- `VITE_DEV_MODE`: Enables development mode features
-- `VITE_APP_BASE_URL`: Base URL for the application
-
-#### Build Process
-
-**Development:**
-```bash
-cd client
-npm run dev  # Starts Vite dev server with hot reload
+/api/dropbox/auth      - Initiate Dropbox OAuth  
+/api/dropbox/callback  - Handle Dropbox OAuth callback
+/api/dropbox/refresh   - Refresh Dropbox access tokens
 ```
 
-**Production - Client-Only:**
-```bash
-cd client
-VITE_SERVER_FEATURES_ENABLED=false npm run build
-```
+## Client Architecture
 
-**Production - Server-Enabled:**
-```bash
-cd client
-VITE_SERVER_FEATURES_ENABLED=true npm run build
-```
+The client is a single-page application emphasizing local-first functionality with optional cloud enhancement.
 
-The build process:
-1. Loads environment variables from project root
-2. Conditionally includes cloud sync modules based on `VITE_SERVER_FEATURES_ENABLED`
-3. Bundles all JavaScript modules with tree-shaking
-4. Optimizes and minifies code
-5. Processes CSS with vendor prefixing
-6. Generates static assets with content hashing
-7. Creates service worker for offline functionality
+### Core Design Principles
 
-#### Output Structure
+- **Local-First**: All functionality works without internet connection
+- **Progressive Enhancement**: Cloud features are additive, not required
+- **Event-Driven**: Components communicate through state changes and events
+- **Modular**: Clear separation between data, UI, cloud, and utility layers
 
-The build generates:
-```
-client/dist/
-├── index.html              # Main HTML file
-├── assets/                 # Optimized assets
-│   ├── app-[hash].js       # Main application bundle
-│   ├── app-[hash].css      # Styles bundle
-│   └── [hash].png          # Optimized images
-└── serviceWorker.js        # Service worker for PWA
-```
+### Module Interaction
 
-## Server-Side Architecture
-
-The application includes a server-side component that handles OAuth authentication flows for cloud synchronization. This provides enhanced security, reliability, and maintainability compared to client-side OAuth implementations.
-
-### Architecture Benefits
-
-#### Security Improvements
-- **Server-side Token Exchange**: OAuth client secrets are never exposed to the client
-- **Secure Token Storage**: Tokens are handled server-side during the exchange process
-- **Reduced Attack Surface**: Client-side code doesn't need to handle sensitive OAuth operations
-
-#### Reliability Enhancements
-- **Centralized Error Handling**: Consistent error handling across all OAuth providers
-- **Token Refresh Management**: Server handles token refresh with proper error recovery
-- **Logging and Monitoring**: Comprehensive server-side logging for debugging
-
-#### Maintainability
-- **Provider Agnostic**: Easy to add new cloud providers
-- **Consistent API**: Standardized OAuth flow across providers
-- **Environment Configuration**: Centralized configuration management
-
-### OAuth Server Implementation
-
-#### Technology Stack
-- **Runtime**: Node.js (version 18 or higher)
-- **Framework**: Express.js
-- **HTTP Client**: Axios for OAuth token exchanges
-- **Logging**: Custom logger with configurable levels
-- **CORS**: Cross-origin resource sharing for client communication
-
-#### File Structure
-```
-server/
-├── server.js          # Main Express server with OAuth endpoints
-├── logger.js          # Server-side logging implementation
-└── package.json       # Server dependencies
-```
-
-#### Dependencies
-```json
-{
-  "express": "^4.19.2",
-  "axios": "^1.7.2",
-  "cors": "^2.8.5"
-}
-```
-
-### OAuth Endpoints
-
-The Express.js server handles OAuth flows for both Google Drive and Dropbox:
-
-#### Key Features
-
-- **OAuth Endpoints**: `/api/gdrive/auth`, `/api/gdrive/callback`, `/api/dropbox/auth`, `/api/dropbox/callback`
-- **Token Refresh**: `/api/gdrive/refresh`, `/api/dropbox/refresh`
-- **Security**: Sensitive data masking in logs, CORS configuration
-- **Error Handling**: Comprehensive error handling with user-friendly redirects
-
-#### Environment Variables
-
-```bash
-# Required
-APP_BASE_URL=https://yourdomain.com
-
-# Google OAuth
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-
-# Dropbox OAuth
-DROPBOX_CLIENT_ID=your_dropbox_app_key
-DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
-
-# Optional
-PORT=3000
-NODE_ENV=production
-VITE_DEV_MODE=false
-```
-
-#### OAuth Flow Implementation
-
-The server implements standard OAuth 2.0 flows:
-
-1. **Authentication Initiation**: Client redirects to server OAuth endpoint
-2. **Provider Redirect**: Server redirects to cloud provider with proper parameters
-3. **Token Exchange**: Server exchanges authorization code for access and refresh tokens
-4. **Client Return**: Server redirects back to client with tokens for secure storage
-
-#### Google Drive OAuth Endpoints
-
-**Authentication Initiation:**
-```
-GET /api/gdrive/auth?state={state}
-```
-- **Parameters**: `state` (optional) - Random string for CSRF protection
-- **Response**: Redirects to Google OAuth authorization page
-- **Functionality**: Constructs Google OAuth URL with proper parameters
-
-**OAuth Callback:**
-```
-GET /api/gdrive/callback?code={code}&state={state}
-```
-- **Parameters**: `code` - Authorization code from Google, `state` (optional) - CSRF protection
-- **Response**: Redirects to client with tokens in URL parameters
-- **Functionality**: Exchanges authorization code for access and refresh tokens
-
-**Token Refresh:**
-```
-POST /api/gdrive/refresh
-Content-Type: application/json
-{
-  "refresh_token": "refresh_token_here"
-}
-```
-- **Response**: `{ "access_token": "new_token", "expires_in": 3600 }`
-- **Functionality**: Uses refresh token to obtain new access token
-
-#### Dropbox OAuth Endpoints
-
-**Authentication Initiation:**
-```
-GET /api/dropbox/auth?state={state}
-```
-- **Parameters**: `state` (optional) - Random string for CSRF protection
-- **Response**: Redirects to Dropbox OAuth authorization page
-- **Functionality**: Constructs Dropbox OAuth URL with app folder access
-
-**OAuth Callback:**
-```
-GET /api/dropbox/callback?code={code}&state={state}
-```
-- **Parameters**: `code` - Authorization code from Dropbox, `state` (optional) - CSRF protection
-- **Response**: Redirects to client with tokens in URL parameters
-- **Functionality**: Exchanges authorization code for access and refresh tokens
-
-**Token Refresh:**
-```
-POST /api/dropbox/refresh
-Content-Type: application/json
-{
-  "refresh_token": "refresh_token_here"
-}
-```
-- **Response**: `{ "access_token": "new_token", "expires_in": 14400 }`
-- **Functionality**: Uses refresh token to obtain new access token
-
-#### Security Features
-
-**Sensitive Data Masking:**
-- Comprehensive masking of OAuth tokens, authorization codes, and client secrets in logs
-- Automatic detection and masking of sensitive data in log output
-
-**CORS Configuration:**
-- Configured to allow cross-origin requests from the client application
-- Enables PWA to communicate with OAuth server
-
-**Request Logging:**
-- All requests logged with sensitive data protection
-- Includes user agent, IP address, and masked query parameters
-
-#### Error Handling
-
-**OAuth Error Responses:**
-- User-friendly error handling with appropriate HTTP status codes
-- Redirects back to client with error information when OAuth flows fail
-
-**Token Refresh Error Handling:**
-- Returns appropriate HTTP status codes (400 for missing tokens, 401 for failed refresh)
-- Logs detailed error information for debugging
-
-#### Logging
-
-**Log Levels:**
-- Configurable levels (ERROR, WARN, INFO, DEBUG)
-- Automatic level selection based on development mode
-
-**Log Configuration:**
-- Timestamp display and color coding for development environments
-- Automatic sensitive data masking
-
-**Example Log Output:**
-```
-[INFO] Server starting with log level: INFO
-[INFO] --- Server Environment Variables ---
-[DEBUG] DROPBOX_CLIENT_ID: ***SET***
-[DEBUG] GOOGLE_CLIENT_ID: ***SET***
-[INFO] --- End Server Environment ---
-[INFO] MIND PWA OAuth server listening on port 3000
-```
-
-### Docker Configuration
-
-The application includes Docker support for both deployment modes:
-
-#### Server-Enabled Mode (`docker-compose.yml`)
-```yaml
-services:
-  server:
-    image: node:18-alpine
-    container_name: mind-pwa-server
-    restart: unless-stopped
-    working_dir: /app
-    volumes:
-      - ./server:/app
-    env_file:
-      - .env
-    command: >
-      sh -c "npm install && npm start"
-
-  nginx:
-    image: nginx:latest
-    container_name: mind-pwa-nginx
-    restart: unless-stopped
-    ports:
-      - "8080:80"
-    volumes:
-      - ./client/dist:/usr/share/nginx/html
-      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
-    depends_on:
-      - server
-```
-
-#### Client-Only Mode (`docker-compose.client-only.yml`)
-```yaml
-services:
-  nginx:
-    image: nginx:latest
-    container_name: mind-pwa-nginx-client
-    restart: unless-stopped
-    ports:
-      - "8080:80"
-    volumes:
-      - ./client/dist:/usr/share/nginx/html
-      - ./nginx/nginx.client-only.conf:/etc/nginx/conf.d/default.conf
-```
-
-#### Deployment Scripts
-
-The application includes automated deployment scripts:
-
-- `deploy-client.sh`: Builds client-only version and prepares for deployment
-- `deploy-server.sh`: Builds server-enabled version with cloud sync features
-- `start-client-only.sh`: Starts client-only nginx container
-- `start-server.sh`: Starts full server stack with OAuth server
+- **State-Driven**: All components interact through centralized state management
+- **Publisher-Subscriber**: Components subscribe to state changes for reactive updates
+- **Service Layer**: Core services (data, settings, theme) provide APIs to other modules
+- **Feature Isolation**: Cloud functionality conditionally loaded and isolated
 
 ## State Management
 
-The application uses a publisher/subscriber pattern for state management:
+The application uses a Redux-style state management system with actions, reducers, and subscribers.
 
-- **State Storage**: Current state held in memory with persistence to localStorage
-- **Actions**: State modifications occur through defined action types
-- **Subscribers**: UI components subscribe to state changes
+### State Structure
 
-Example state structure:
 ```javascript
 {
-  // Current tracking day (YYYY-MM-DD)
-  currentDayDate: "2025-04-29",
+  // Current tracking context
+  currentDayDate: "2024-01-15",
+  currentWeekStartDate: "2024-01-14", 
+  selectedTrackerDate: "2024-01-15",
   
-  // Current week start (YYYY-MM-DD)
-  currentWeekStartDate: "2025-04-27",
-  
-  // Daily food group counts per day
+  // Tracking data
   dailyCounts: {
-    "2025-04-27": { "whole_grains": 2, ... },
-    "2025-04-28": { "leafy_greens": 1, ... }
+    "2024-01-15": { leafyGreens: 2, nuts: 1 }
   },
+  weeklyCounts: { leafyGreens: 8, nuts: 5 },
   
-  // Weekly accumulated counts
-  weeklyCounts: { 
-    "whole_grains": 5,
-    ...
-  },
+  // Historical data
+  history: [
+    {
+      weekStartDate: "2024-01-07",
+      totals: { leafyGreens: 6, nuts: 3 },
+      targets: { leafyGreens: 6, nuts: 5 }
+    }
+  ],
   
-  // Array of past week objects
-  history: [...],
-  
-  // Currently viewed history week
-  currentHistoryIndex: 0,
-  
-  // Food group configuration
-  foodGroups: [...],
-  
-  // Metadata for sync and state management
+  // Application metadata
   metadata: {
-    currentWeekDirty: false,
-    historyDirty: false,
-    lastModified: 1619712000000
+    lastModified: 1642234567890,
+    dailyTotalsDirty: false,
+    weeklyTotalsDirty: false,
+    weekStartDay: "Sunday"
   }
 }
 ```
 
 ### Action Types
 
-The state manager recognizes these primary action types:
+Key actions supported by the state manager:
 
-| Action Type | Description |
-|------------|-------------|
-| `INITIALIZE_STATE` | Set initial state values |
-| `SET_SELECTED_TRACKER_DATE` | Set the date being viewed in the tracker |
-| `UPDATE_DAILY_COUNT` | Modify a daily food count |
-| `RECALCULATE_WEEKLY_TOTALS` | Recalculate weekly food counts from daily totals |
-| `RESET_DAILY_COUNTS` | Zero out all daily counts |
-| `RESET_WEEKLY_COUNTS` | Zero out all weekly counts |
-| `SET_CURRENT_DAY` | Update the current day |
-| `SET_CURRENT_WEEK` | Update the current week |
-| `SET_HISTORY` | Update the history array |
-| `UPDATE_METADATA` | Update state metadata (used for sync) |
+- `INITIALIZE_STATE`: Set initial state on app load
+- `UPDATE_DAILY_COUNT`: Modify daily food counts
+- `SET_CURRENT_DAY`: Update current date tracking
+- `RESET_DAILY_COUNTS`: Clear daily counts (new day)
+- `RESET_WEEKLY_COUNTS`: Clear weekly counts (new week)
+- `RECALCULATE_WEEKLY_TOTALS`: Recompute weekly totals from daily data
+- `SET_HISTORY`: Update historical weekly data
+- `UPDATE_METADATA`: Modify application metadata
 
-## Setup Wizard
+### Publisher-Subscriber Pattern
 
-The application includes a guided setup wizard (`setupWizard.js`) that runs on first use to configure essential preferences:
+Components subscribe to state changes for reactive updates:
 
-### Wizard Flow
-
-1. **Welcome Screen** - Introduction and overview
-2. **Week Start Day** - Configure whether weeks start on Sunday or Monday
-3. **Cloud Sync Decision** - Choose whether to enable cloud synchronization
-4. **Provider Selection** - Select Google Drive or Dropbox (if sync enabled)
-5. **Authentication** - Complete OAuth flow for selected provider
-6. **Completion** - Summary and transition to main application
-
-### Implementation Details
-
-- **Modal-based Interface**: Uses a custom modal system with step-by-step navigation
-- **State Persistence**: Each step saves user selections to localStorage
-- **OAuth Integration**: Handles provider-specific authentication flows through server
-- **Error Recovery**: Graceful handling of authentication failures
-- **Progressive Enhancement**: Wizard can be completed without cloud sync
-
-### Configuration Storage
-
-Wizard selections are stored as user preferences:
-- `firstDayOfWeek`: "sunday" or "monday"
-- `cloudSyncEnabled`: boolean
-- `cloudSyncProvider`: "gdrive" or "dropbox"
-- `initialSetupCompleted`: boolean (marks wizard completion)
+```javascript
+stateManager.subscribe((newState, action) => {
+  // React to state changes
+  uiRenderer.updateUI(newState);
+});
+```
 
 ## Data Storage
 
-The application uses a combination of storage mechanisms:
+The application uses a hybrid storage approach combining localStorage and IndexedDB for different data types and access patterns.
 
-### localStorage
+### Storage Strategy
 
-Used for current state data:
-- Current day date and week start date
-- Daily and weekly food counts
-- Metadata flags and timestamps
-- OAuth tokens (access and refresh tokens)
+**localStorage (Synchronous)**:
+- Current week tracking data
+- Application settings and preferences
+- Wizard completion status
+- Quick-access metadata
 
-### IndexedDB
+**IndexedDB (Asynchronous)**:
+- Historical weekly data
+- Large dataset operations
+- Import/export processing
 
-Used for storing:
-- Historical week data (completed weeks)
-- User preferences
-- Synchronization logs
+### Data Service API
 
-Database Structure:
+The `dataService` module provides unified access:
+
+```javascript
+// Synchronous operations
+dataService.loadState()
+dataService.saveState(state)
+dataService.getPreference(key, defaultValue)
+
+// Asynchronous operations
+await dataService.saveWeekHistory(weekData)
+await dataService.getAllWeekHistory()
+await dataService.getWeekHistory(weekStartDate)
 ```
-IndexedDB (MindDietTrackerDB)
-├── weeklyHistory
-│   ├── Key: weekStartDate (YYYY-MM-DD)
-│   └── Value: {
-│       weekStartDate,
-│       weekEndDate,
-│       dailyBreakdown,
-│       totals,
-│       targets,
-│       metadata
-│     }
-├── userPreferences
-│   ├── Key: preferenceId
-│   └── Value: {
-│       id,
-│       value,
-│       metadata
-│     }
-└── syncLog
-    ├── Key: autoIncrement
-    └── Value: {
-        timestamp,
-        recordType,
-        operation,
-        recordId,
-        data
-      }
-```
+
+### Data Schemas
+
+All data follows defined schemas with version tracking for migration support. The current schema version is stored in metadata and checked on application initialization.
+
+## Setup Wizard
+
+The setup wizard provides guided first-time configuration through a modal-based flow. The wizard implementation uses a simple step-based state machine.
+
+### Wizard Steps
+
+The wizard progresses through these steps based on feature availability:
+
+- Welcome → First Day of Week → Appearance → [Cloud Sync] → [Provider Selection] → Complete
+
+Cloud sync steps are only shown when `__SERVER_FEATURES_ENABLED__` is true.
+
+### State Persistence
+
+The wizard saves progress to localStorage during OAuth flows, allowing resumption after provider redirects. The wizard integrates with the OAuth flow by storing state before redirecting to server endpoints.
+
+## Date Handling and Tracking Engine
+
+The `trackingEngine` manages date transitions and ensures data integrity across day and week boundaries.
+
+### Date Transition Detection
+
+The `checkDateAndReset()` function handles date changes:
+
+1. Compare current state date with system date
+2. If dates differ, determine reset type (day, week, or multi-day gap)
+3. Archive completed periods if needed
+4. Reset tracking data for new period
+5. Update metadata with reset information
+
+### Week Transitions
+
+When a new week begins:
+1. Archive current week data to history
+2. Clear daily and weekly counts
+3. Update current week start date based on user preference
+
+### Multi-Day Gaps
+
+The system handles absences gracefully:
+- Detect gaps between last used date and current date  
+- Archive only completed weeks, not partial data
+- Reset directly to current date without creating empty periods
 
 ## Cloud Synchronization
 
-The cloud sync system uses a modular, provider-agnostic architecture with specialized components for different aspects of synchronization.
+The cloud sync system handles data synchronization across devices with conflict resolution and network awareness.
 
-### Architecture Components
+### Sync Architecture
 
-#### CloudSyncManager (`cloudSync/cloudSync.js`)
-Central manager class that coordinates all sync operations:
-- Manages provider initialization and authentication
-- Orchestrates the sync process flow
-- Handles network constraints and retry logic
-- Manages auto-sync scheduling
+**CloudSyncManager**: Coordinates all sync operations and schedules automatic syncing
+**Change Detection**: Monitors state metadata dirty flags to determine what needs syncing
+**Merge Strategies**: Resolves conflicts using timestamp-based rules with fallback to higher values
+**Provider Interface**: Unified API for Google Drive and Dropbox implementations
 
-#### Change Detection (`cloudSync/changeDetectionService.js`)
-Detects what data has changed and needs synchronization:
-- Monitors state metadata for dirty flags
-- Tracks file modification timestamps
-- Determines sync priority and scope
+### Conflict Resolution
 
-#### File Metadata Management (`cloudSync/fileMetadataManager.js`)
-Manages metadata about synced files:
-- Tracks file IDs and revision information
-- Maintains sync timestamps and status
-- Handles metadata persistence and retrieval
+The system uses a two-tier resolution strategy:
 
-#### Merge Coordination (`cloudSync/mergeCoordinator.js`)
-Coordinates the merging of local and remote data:
-- Determines merge strategy based on data type
-- Handles conflict detection and resolution
-- Manages the merge process flow
+1. **Primary**: Most recent timestamp wins
+2. **Secondary**: Higher value wins (only when timestamps identical)
 
-#### Merge Strategies (`cloudSync/mergeStrategies.js`)
-Implements specific conflict resolution strategies:
-- **Food Counts**: Higher value wins
-- **Timestamps**: Most recent change wins
-- **Week Transitions**: Resets take precedence
-- **Metadata**: Remote metadata preferred for sync state
+Special handling for week transitions where reset operations take precedence over individual food entries.
 
-#### Sync Operations (`cloudSync/syncOperationHandler.js`)
-Handles individual sync operations:
-- File upload and download operations
-- Error handling and retry logic
-- Progress tracking and status updates
+### Sync Process
 
-#### Sync Utilities (`cloudSync/syncUtils.js`)
-Common utility functions for sync operations:
-- Data serialization and deserialization
-- Validation and sanitization
-- Common sync calculations
-
-### Provider Interface
-
-Common interface implemented by all cloud providers:
-
-| Method | Description |
-|--------|-------------|
-| `initialize()` | Set up the provider |
-| `authenticate()` | Authenticate with the provider |
-| `checkAuth()` | Check if authentication is valid |
-| `findOrCreateFile(filename)` | Find or create a file in the cloud |
-| `downloadFile(fileId)` | Download file content |
-| `uploadFile(fileId, content)` | Upload file content |
-| `getFileMetadata(fileId)` | Get file metadata (revision info) |
-
-### Enhanced Sync Process
-
-1. **Initialization**
-   - Load provider configuration
-   - Check authentication status
-   - Initialize change detection
-
-2. **Change Detection**
-   - Scan local state for dirty flags
-   - Compare with remote metadata
-   - Determine sync scope
-
-3. **Current Week Sync**
-   - Download remote data if it exists
-   - Merge with local data using conflict resolution
-   - Upload merged data to the cloud
-   - Update local metadata
-
-4. **History Sync**
-   - Sync the history index first
-   - Determine which weeks need syncing
-   - Sync each week individually
-   - Handle partial sync failures gracefully
-
-5. **Metadata Update**
-   - Update local sync timestamps
-   - Clear dirty flags
-   - Log sync operations
-
-### Network Constraints
-
-The sync system respects network constraints:
-- **Wi-Fi Only Mode**: Optional setting to sync only on Wi-Fi
-- **Connection Monitoring**: Detects network status changes
-- **Retry Logic**: Automatic retry with exponential backoff
-- **Offline Handling**: Queues sync operations when offline
-
-## Date Handling
-
-Date management is critical for proper tracking.
-
-### Day Changes
-
-The `checkDateAndReset()` function in stateManager.js:
-
-1. Compares current day date with system date
-2. If different, resets daily counts
-3. Updates metadata with reset information
-
-### Week Changes
-
-When a new week begins:
-
-1. Archive current week data to history
-2. Reset both daily and weekly counts
-3. Update current week start date
-
-### Absence Handling
-
-The app handles multi-day and multi-week absences:
-
-1. Detect gap between last used date and current date
-2. For multi-week gaps, archive only the completed week
-3. Reset to current date without creating empty weeks
+1. Check authentication status
+2. Analyze local dirty flags and remote file metadata
+3. Download remote data if changed
+4. Merge local and remote data using conflict resolution
+5. Upload merged data to cloud
+6. Update local metadata and clear dirty flags
 
 ## Progressive Web App Features
 
+The application implements PWA technologies for native app-like behavior across platforms.
+
 ### Service Worker
 
-The service worker (`serviceWorker.js`) provides offline capabilities:
-- Caches application assets for offline use
-- Intercepts fetch requests to serve cached content
-- Handles cache versioning for updates
+The service worker (`serviceWorker.js`) provides:
+- Offline functionality through resource caching
+- Background sync for queued operations
+- App update management
 
 ### Web App Manifest
 
-The `manifest.json` file defines:
-- App name and description
-- Icons for different device sizes
-- Display mode (standalone)
-- Theme and background colors
-- Start URL and scope
+The manifest (`manifest.json`) defines:
+- App identity and branding
+- Installation behavior
+- Display preferences
+- Platform-specific icons
+
+### Platform Integration
+
+- **iOS Safari**: Specific optimizations for Safari PWA limitations
+- **Android Chrome**: Full PWA feature support
+- **Desktop**: Installation support across Windows, macOS, and Linux
+
+## Developer Utilities
+
+The application includes debugging and development assistance tools.
+
+### Logging System
+
+Configurable logging with module-based organization:
+- Debug, info, warn, and error levels
+- Per-module logger instances
+- Development vs production log filtering
+
+### Development Mode Features
+
+When `__DEV_MODE__` is enabled:
+- Test date override for simulating date transitions
+- Extended debugging information
+- Development-only UI elements
+
+### Debug Tools
+
+Available through the About dialog when developer mode is active:
+- Manual date override for testing transitions
+- Cloud file management for debugging sync issues
+- State inspection and manipulation tools
+
+## Performance Considerations
+
+### Bundle Optimization
+
+- **Feature Gating**: Cloud sync code excluded from client-only builds
+- **Tree Shaking**: Unused code automatically removed
+- **Code Splitting**: Lazy loading of optional features
+- **Asset Optimization**: Image and CSS optimization during build
+
+### Storage Efficiency
+
+- **Selective Persistence**: Only changed data written to storage
+- **Efficient Serialization**: Optimized data formats
+- **Memory Management**: Careful handling of large historical datasets
+
+### Network Optimization
+
+- **Incremental Sync**: Only changed data synchronized
+- **Compression**: Data compressed before transmission  
+- **Network Awareness**: Wi-Fi only mode for data conservation
+- **Retry Logic**: Exponential backoff for failed operations
 
 ## Extending the Application
 
-### Adding New Food Groups
+### Adding Food Groups
 
-To add a new food group, extend the `foodGroups` array in `app.js`:
+Food groups are defined in the `foodGroups` array in `app.js`. Each group requires:
 
 ```javascript
 {
-  id: "new_food_group",          // Unique identifier
-  name: "New Food Group",        // Display name
-  frequency: "day",              // "day" or "week"
-  target: 3,                     // Target number of servings
-  unit: "servings",              // Unit label
-  type: "positive",              // "positive" or "limit"
-  description: "Serving info..." // Serving size information
+  id: "unique_id",
+  name: "Display Name", 
+  frequency: "day" | "week",
+  target: number,
+  unit: "servings",
+  type: "positive" | "limit",
+  description: "Serving size information"
 }
 ```
+
+### Adding Cloud Providers
+
+1. Implement provider class in `cloudProviders/` following the common interface
+2. Add OAuth endpoints to server for the new provider
+3. Update setup wizard and settings UI for provider selection
+4. Test authentication and sync flows
+
+### Modifying Tracking Logic
+
+The tracking engine can be extended to support:
+- Different reset schedules
+- Custom tracking periods
+- Additional data types beyond food counts
+- Alternative conflict resolution strategies
+
+## Code Organization
+
+### Module Structure
+
+- **Single Responsibility**: Each module focused on one domain
+- **Explicit Dependencies**: Clear import/export relationships
+- **Interface Contracts**: Well-defined APIs between modules
+- **Error Isolation**: Contained error handling within module boundaries
+
+### Coding Standards
+
+- **ES6+ Features**: Modern JavaScript with backward compatibility
+- **JSDoc Documentation**: Function and class documentation
+- **Consistent Naming**: Descriptive variable and function names
+- **Type Safety**: Runtime validation where appropriate

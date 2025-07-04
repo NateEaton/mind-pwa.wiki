@@ -1,268 +1,152 @@
-## Installing the Application
+# Installation Guide
 
-This guide provides detailed instructions for installing and setting up the MIND Diet Tracker application.
+This guide provides complete instructions for installing and setting up the MIND Diet Tracker application.
 
 ## For End Users
 
-If you want to use the MIND Diet Tracker app, you have several options:
+Most users don't need to install anything - you can use the app directly.
 
-### Option 1: Use the Hosted Demo (Recommended for Most Users)
+### Where to Access the App
 
-The easiest way to try the app is through the hosted demo:
+**Option 1: Use the Hosted Demo (Recommended)**
 - **URL**: [https://mind-pwa-fawn.vercel.app/](https://mind-pwa-fawn.vercel.app/)
 - **Features**: Complete MIND Diet tracking, local data storage, import/export
 - **Limitations**: No cloud sync (client-only deployment)
-- **No Setup Required**: Just open the URL and start using
+- **Setup**: Just open the URL and start using
 
-### Option 2: Install as a PWA
+**Option 2: Use a Self-Hosted Instance**
+- If someone has provided you with a self-hosted instance URL, simply navigate to it and follow the setup wizard
+- May include cloud sync features depending on how it's deployed
 
-You can install the app on your device for offline use:
+### How to Use the App
 
-#### Mobile Installation
-- **iOS**: Open Safari, navigate to the app URL, tap Share → "Add to Home Screen"
-- **Android**: Open Chrome, navigate to the app URL, tap Menu → "Add to Home Screen"
+**In Your Browser:**
+- Open any of the above URLs in any modern web browser
+- Works on desktop and mobile
+- Requires internet connection for initial load
 
-#### Desktop Installation
-- **Chrome/Edge**: Look for the install icon in the address bar
-- **Firefox**: Click the install icon in the address bar
+**As a PWA (Progressive Web App):**
+- Install the app on your device for a native app-like experience
+- Works offline after installation
+- No browser address bar or tabs
 
-### Option 3: Self-Hosted Instance
+**PWA Installation:**
+- **Mobile (iOS)**: Open Safari, navigate to the app URL, tap Share → "Add to Home Screen"
+- **Mobile (Android)**: Open Chrome, navigate to the app URL, tap Menu → "Add to Home Screen"  
+- **Desktop**: Look for the install icon in your browser's address bar (Chrome, Edge, Firefox)
 
-If you have access to a self-hosted instance (provided by your organization or community), simply navigate to the provided URL and follow the setup wizard.
+## For Self-Hosting
 
-## For Developers and Self-Hosting
+This section covers everything needed to host your own instance from scratch.
 
-If you want to host your own instance of the MIND Diet Tracker, follow the instructions below.
+### Deployment Types
 
-## Self-Hosting Setup
+The MIND Diet Tracker supports two deployment types:
 
-This section is for developers or users who want to host their own instance of the MIND Diet Tracker.
+**Client-Only Deployment:**
+- Local data storage with import/export capabilities
+- Perfect for static hosting platforms (Vercel, Netlify, NAS)
+- No server-side components required
+- **Use if**: You don't need cloud sync or want simple hosting
 
-### Deployment Modes
+**Server-Enabled Deployment:**
+- All client-only features plus cloud synchronization
+- Requires OAuth server and cloud provider credentials
+- Supports Google Drive and Dropbox sync
+- **Use if**: You want cross-device synchronization
 
-The MIND Diet Tracker supports two deployment modes:
+### Prerequisites
 
-1. **Client-Only Mode**: Lightweight build without cloud sync features, perfect for static hosting or NAS deployment
-2. **Server-Enabled Mode**: Full-featured build with cloud sync capabilities, requires backend OAuth server
+**For Both Deployment Types:**
+- Git installed
+- Node.js 18 or higher
+- Basic command line knowledge
 
-Choose the mode that best fits your needs:
-- **Use Client-Only Mode** if you don't need cloud sync or want to deploy to static hosting platforms
-- **Use Server-Enabled Mode** if you want full cloud sync functionality with Google Drive or Dropbox
+**Additional for Server-Enabled:**
+- Domain name with HTTPS support (required for OAuth)
+- Google and/or Dropbox developer accounts
+- For Docker: Docker and Docker Compose installed
 
-### Option 1: Docker Deployment (Recommended)
+### Step 1: Clone Repository
 
-The easiest way to self-host the MIND Diet Tracker is using Docker, which handles both the client and server components automatically.
+```bash
+git clone https://github.com/NateEaton/mind-pwa.git
+cd mind-pwa
+```
 
-#### Prerequisites
+### Step 2: Install Dependencies
 
-- Docker and Docker Compose installed
-- Domain name with HTTPS support (required for OAuth callbacks in server mode)
-- Basic knowledge of Docker commands
+```bash
+# Install root dependencies
+npm install
 
-#### Step-by-Step Setup
+# Install server dependencies (if using server-enabled deployment)
+cd server
+npm install
+cd ..
+```
 
-> **Note on Volume Paths:** The provided deployment scripts and `docker-compose.yml` files use volume paths (e.g., `/volume1/web/...`) configured for a Synology NAS environment. You may need to adjust these paths to match your server's directory structure.
+### Step 3: Environment Configuration
 
-1. **Get the Code:**
-   ```bash
-   git clone https://github.com/NateEaton/mind-pwa.git
-   cd mind-pwa
-   ```
+Create a `.env` file in the project root:
 
-2. **Choose Deployment Mode:**
+**For Client-Only Deployment:**
+```bash
+# Client-only deployment configuration
+VITE_SERVER_FEATURES_ENABLED=false
+VITE_DEV_MODE=false
+```
 
-   **For Client-Only Mode:**
-   ```bash
-   # Build and deploy client-only version
-   ./deploy-client.sh
-   
-   # Start client-only nginx container
-   ./start-client-only.sh
-   ```
+**For Server-Enabled Deployment:**
+```bash
+# Server-enabled deployment configuration
+VITE_SERVER_FEATURES_ENABLED=true
+VITE_DEV_MODE=false
 
-   **For Server-Enabled Mode:**
-   
-   Create a `.env` file in the project root with the following variables:
-   ```bash
-   # Required: Your domain (must be HTTPS for OAuth)
-   APP_BASE_URL=https://yourdomain.com
-   
-   # Google OAuth (required for Google Drive sync)
-   GOOGLE_CLIENT_ID=your_google_client_id
-   GOOGLE_CLIENT_SECRET=your_google_client_secret
-   
-   # Dropbox OAuth (required for Dropbox sync)
-   DROPBOX_CLIENT_ID=your_dropbox_app_key
-   DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
-   
-   # Optional: Development mode
-   VITE_DEV_MODE=false
-   NODE_ENV=production
-   ```
+# Your application domain (required for OAuth)
+APP_BASE_URL=https://yourdomain.com
 
-   Then deploy:
-   ```bash
-   # Build with server features enabled
-   ./deploy-server.sh
-   
-   # Start server containers
-   ./start-server.sh
-   ```
+# Google Drive API credentials (optional - only if you want Google Drive sync)
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
 
-3. **Access the Application:**
-   - Navigate to your domain to access the app
-   - Client-only mode: Available on port 8080
-   - Server-enabled mode: The server will be available on port 3000 (internal), with Nginx serving the client files and proxying OAuth requests
+# Dropbox API credentials (optional - only if you want Dropbox sync)  
+DROPBOX_CLIENT_ID=your_dropbox_app_key
+DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
+```
 
-#### Docker Configuration Details
+### Step 4: OAuth Provider Setup (Server-Enabled Only)
 
-The `docker-compose.yml` file sets up:
-- **Client**: Served by Nginx on port 8080
-- **Server**: Node.js OAuth server on port 3000
-- **Nginx**: Reverse proxy that serves static files and forwards OAuth requests
-
-### Option 2: Traditional Web Server Deployment
-
-For users who prefer traditional web server deployment or cannot use Docker.
-
-#### Prerequisites
-
-- A web server capable of serving static files (Apache, Nginx, etc.)
-- Node.js (version 18 or higher) for the OAuth server (server mode only)
-- Domain name with HTTPS support
-- Basic knowledge of web server configuration
-
-#### Step-by-Step Setup
-
-1. **Get the Code:**
-   ```bash
-   git clone https://github.com/NateEaton/mind-pwa.git
-   cd mind-pwa
-   ```
-
-2. **Choose Deployment Mode:**
-
-   **For Client-Only Mode:**
-   ```bash
-   # Build client-only version
-   ./deploy-client.sh
-   
-   # Copy built files to your web server
-   cp -r client/dist/* /path/to/your/web/root/
-   ```
-
-   **For Server-Enabled Mode:**
-   
-   Set up the OAuth server:
-   ```bash
-   cd server
-   npm install
-   ```
-
-   Configure environment variables by creating a `.env` file in the project root:
-   ```bash
-   APP_BASE_URL=https://yourdomain.com
-   GOOGLE_CLIENT_ID=your_google_client_id
-   GOOGLE_CLIENT_SECRET=your_google_client_secret
-   DROPBOX_CLIENT_ID=your_dropbox_app_key
-   DROPBOX_CLIENT_SECRET=your_dropbox_app_secret
-   PORT=3000
-   ```
-
-   Build and deploy:
-   ```bash
-   # Build with server features enabled
-   ./deploy-server.sh
-   
-   # Copy built files to your web server
-   cp -r client/dist/* /path/to/your/web/root/
-   ```
-
-3. **Configure Web Server (Server Mode Only):**
-   
-   Configure your web server to proxy OAuth requests to the Node.js server. For Nginx:
-   ```nginx
-   server {
-       listen 443 ssl;
-       server_name yourdomain.com;
-       
-       # Serve static files
-       location / {
-           root /path/to/your/web/root;
-           try_files $uri $uri/ /index.html;
-       }
-       
-       # Proxy OAuth requests to Node.js server
-       location /api/ {
-           proxy_pass http://localhost:3000;
-           proxy_set_header Host $host;
-           proxy_set_header X-Real-IP $remote_addr;
-           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-           proxy_set_header X-Forwarded-Proto $scheme;
-       }
-   }
-   ```
-
-4. **Start the Server (Server Mode Only):**
-   ```bash
-   cd server
-   npm start
-   ```
-
-5. **Access the Application:**
-   - Navigate to your domain to access the app
-   - For server mode, ensure the OAuth server is running and accessible
-
-### Environment Variable Handling
-
-The application uses different environment variable handling for client and server components:
-
-#### Client Environment Variables (Vite)
-
-The client uses Vite for build tooling and environment variable handling:
-
-- **Vite Configuration**: `client/vite.config.js` loads environment variables from the project root
-- **Variable Access**: Client code accesses variables via `import.meta.env.VITE_*`
-- **Build Process**: Vite automatically replaces environment variables during build
-- **Configuration**: `client/src/config.js` makes Vite environment variables available to the app
-
-**Key Client Variables:**
-- `VITE_SERVER_FEATURES_ENABLED`: Controls whether cloud sync features are included in the build
-- `VITE_DEV_MODE`: Enables development mode features
-- `VITE_APP_BASE_URL`: Base URL for the application
-
-#### Server Environment Variables (Node.js)
-
-The server uses standard Node.js environment variable handling:
-
-- **Direct Access**: Server code accesses variables via `process.env.*`
-- **Loading**: Environment variables are loaded from `.env` file in the project root
-- **Configuration**: No additional configuration needed beyond the `.env` file
-
-**Note**: Server environment variables are only required when deploying in server-enabled mode.
-
-### Cloud Provider API Setup
-
-To enable cloud synchronization, you need to set up API credentials for the cloud providers.
+If you want cloud synchronization, you need to set up API credentials with cloud providers.
 
 #### Google Drive API Setup
 
 1. **Create a Google Cloud Project:**
    - Go to the [Google Cloud Console](https://console.cloud.google.com/)
-   - Create a new project
-   - Note your Project ID
+   - Click "Select a project" → "New Project"
+   - Enter a project name and click "Create"
+   - Select your new project
 
 2. **Enable the Google Drive API:**
-   - In your project, go to "APIs & Services" > "Library"
-   - Search for "Google Drive API" and enable it
+   - In the sidebar, go to "APIs & Services" → "Library"
+   - Search for "Google Drive API"
+   - Click on it and click "Enable"
 
 3. **Create OAuth Credentials:**
-   - Go to "APIs & Services" > "Credentials"
-   - Click "Create Credentials" > "OAuth client ID"
-   - Set the application type to "Web application"
-   - Add your app's domain to the "Authorized JavaScript origins"
-   - Add your app's domain + "/api/gdrive/callback" to "Authorized redirect URIs"
-   - Save and note your Client ID and Client Secret
+   - Go to "APIs & Services" → "Credentials"
+   - Click "Create Credentials" → "OAuth client ID"
+   - If prompted, configure the OAuth consent screen first:
+     - Choose "External" user type
+     - Fill in required fields (app name, user support email, developer email)
+     - Add your domain to authorized domains
+     - Save and continue through the scopes and test users screens
+   - For the OAuth client ID:
+     - Application type: "Web application"
+     - Name: "MIND Diet Tracker" (or your preferred name)
+     - Authorized JavaScript origins: `https://yourdomain.com`
+     - Authorized redirect URIs: `https://yourdomain.com/api/gdrive/callback`
+   - Click "Create" and copy the Client ID and Client Secret
+   - Add these to your `.env` file as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
 
 #### Dropbox API Setup
 
@@ -270,173 +154,230 @@ To enable cloud synchronization, you need to set up API credentials for the clou
    - Go to the [Dropbox Developer Console](https://www.dropbox.com/developers/apps)
    - Click "Create app"
    - Choose "Scoped access" API
-   - Choose "App folder" access type
-   - Name your app and click "Create app"
+   - Choose "App folder" access type (recommended for security)
+   - Enter an app name
+   - Click "Create app"
 
-2. **Configure Permissions:**
-   - In the app settings, under "Permissions", select:
-     - files.metadata.read
-     - files.metadata.write
-     - files.content.read
-     - files.content.write
+2. **Configure App Settings:**
+   - In the "Settings" tab, add your redirect URI:
+     - Redirect URIs: `https://yourdomain.com/api/dropbox/callback`
+   - In the "Permissions" tab, enable:
+     - `files.metadata.read`
+     - `files.metadata.write` 
+     - `files.content.read`
+     - `files.content.write`
+   - Click "Submit" to save permissions
 
-3. **Configure Redirect URIs:**
-   - Add your app's domain + "/api/dropbox/callback" to the "Redirect URIs" section
-   - Example: `https://yourdomain.com/api/dropbox/callback`
+3. **Get Your Credentials:**
+   - In the "Settings" tab, copy the "App key" and "App secret"
+   - Add these to your `.env` file as `DROPBOX_CLIENT_ID` and `DROPBOX_CLIENT_SECRET`
 
-4. **Get Your App Credentials:**
-   - Note the App key (Client ID) and App secret (Client Secret)
-   - These are shown in the app settings page
+### Step 5: Build the Application
+
+**For Client-Only Deployment:**
+```bash
+# Build client-only version
+./deploy-client.sh
+```
+
+**For Server-Enabled Deployment:**
+```bash  
+# Build server-enabled version
+./deploy-server.sh
+```
+
+The build process will:
+- Install dependencies
+- Build the client application with appropriate features
+- Copy files to the deployment directory
+
+### Step 6: Deploy
+
+#### Option A: Docker Deployment (Recommended)
+
+**Client-Only:**
+```bash
+# Start nginx container serving the built files
+./start-client-only.sh
+# Access at http://your-server-ip:8080
+```
+
+**Server-Enabled:**
+```bash
+# Start containers (nginx + Node.js OAuth server)
+./start-server.sh  
+# Access at https://yourdomain.com
+```
+
+#### Option B: Traditional Web Server
+
+**Client-Only:**
+1. Run the deployment script: `./deploy-client.sh`
+2. Configure your web server to serve files from the deployment directory
+3. Ensure HTTPS is configured for PWA features
+
+**Server-Enabled:**
+1. Run the deployment script: `./deploy-server.sh`
+2. Configure your web server to proxy OAuth requests to the Node.js server:
+   - Proxy `/api/gdrive/*` to `http://localhost:3000/api/gdrive/*`
+   - Proxy `/api/dropbox/*` to `http://localhost:3000/api/dropbox/*`
+3. Start the OAuth server:
+   ```bash
+   cd server
+   npm start
+   ```
+4. Ensure HTTPS is configured (required for OAuth)
+
+> **Note**: The deployment scripts automatically copy built files to `/volume1/web/mind-pwa-deploy/` (configured for Synology NAS). Edit the scripts to change the target directory for other systems.
+
+#### Example Nginx Configuration (Server-Enabled)
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name yourdomain.com;
+    
+    # SSL configuration
+    ssl_certificate /path/to/your/certificate.crt;
+    ssl_certificate_key /path/to/your/private.key;
+    
+    # Serve client files
+    location / {
+        root /path/to/client/dist;
+        try_files $uri $uri/ /index.html;
+    }
+    
+    # Proxy OAuth requests to Node.js server
+    location /api/ {
+        proxy_pass http://localhost:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+### Step 7: Verification
+
+1. **Access the application** at your configured URL
+2. **Complete the setup wizard** - it should run automatically on first visit
+3. **Test basic functionality**:
+   - Add some food servings in the Daily view
+   - Check that Weekly view shows your totals
+   - Verify data persists after page refresh
+
+4. **Test cloud sync** (server-enabled deployments only):
+   - In the setup wizard or Settings, enable cloud sync
+   - Select a provider and authenticate
+   - Verify the status shows "Connected"
+   - Try "Sync Now" to test the connection
 
 ### Environment Variables Reference
 
-| Variable | Required | Description | Example |
-|----------|----------|-------------|---------|
-| `VITE_SERVER_FEATURES_ENABLED` | No | Enable cloud sync features (default: false) | `true` |
-| `VITE_DEV_MODE` | No | Development mode (default: false) | `false` |
-| `VITE_APP_BASE_URL` | No | Base URL for the application | `https://yourdomain.com` |
-| `APP_BASE_URL` | Yes* | Your domain with HTTPS | `https://yourdomain.com` |
-| `GOOGLE_CLIENT_ID` | Yes* | Google OAuth client ID | `123456789-abc...` |
-| `GOOGLE_CLIENT_SECRET` | Yes* | Google OAuth client secret | `GOCSPX-abc...` |
-| `DROPBOX_CLIENT_ID` | Yes* | Dropbox app key | `abc123def456` |
-| `DROPBOX_CLIENT_SECRET` | Yes* | Dropbox app secret | `abc123def456` |
-| `PORT` | No | Server port (default: 3000) | `3000` |
-| `NODE_ENV` | No | Environment (default: development) | `production` |
+**Client Environment Variables (Vite):**
+- `VITE_SERVER_FEATURES_ENABLED`: `true` or `false` - Controls cloud sync feature inclusion
+- `VITE_DEV_MODE`: `true` or `false` - Enables development features
+- `VITE_APP_BASE_URL`: Your application URL (typically same as `APP_BASE_URL`)
 
-*Required only for server-enabled mode with cloud synchronization
+**Server Environment Variables (Node.js):**
+- `APP_BASE_URL`: Your application's public URL (e.g., `https://yourdomain.com`)
+- `GOOGLE_CLIENT_ID`: OAuth client ID from Google Cloud Console
+- `GOOGLE_CLIENT_SECRET`: OAuth client secret from Google Cloud Console  
+- `DROPBOX_CLIENT_ID`: App key from Dropbox Developer Console
+- `DROPBOX_CLIENT_SECRET`: App secret from Dropbox Developer Console
 
-> **Note on Base URLs:** `APP_BASE_URL` is used by the Node.js server for OAuth redirects. The client-side build process uses the corresponding `VITE_APP_BASE_URL`. In a server-enabled deployment, both should be set to your application's public domain (e.g., `https://yourdomain.com`).
+**Notes:**
+- Client variables are processed at build time by Vite
+- Server variables are loaded at runtime from the `.env` file
+- All `VITE_*` variables are accessible in the client code
+- Server variables are only required for server-enabled deployments
 
 ### Deployment Platform Guides
 
-#### Static Hosting Platforms (Client-Only)
-
-**Vercel/Netlify:**
-- Build Command: `npm run build`
+#### Vercel/Netlify (Client-Only)
+- Build Command: `cd client && npm run build`
 - Output Directory: `client/dist`
-- Root Directory: `client`
 - Environment Variables: Set `VITE_SERVER_FEATURES_ENABLED=false`
 
-**GitHub Pages:**
-- Build the client-only version locally first
-- Upload contents of `client/dist` to your repository
-- Enable GitHub Pages in repository settings
+#### GitHub Pages (Client-Only)
+1. Build locally: `./deploy-client.sh`
+2. Copy `client/dist/` contents to your repository
+3. Enable GitHub Pages in repository settings
 
-#### NAS/Home Server (Client-Only)
+#### Home Server/NAS (Client-Only)
+The deployment scripts are configured for Synology NAS paths. For other systems:
+1. Edit `deploy-client.sh` to change the target directory
+2. Ensure your web server serves files from that directory
 
-**Synology NAS:**
-- Use the provided deployment scripts: `./deploy-client.sh`
-- Files are automatically copied to `/volume1/web/mind-pwa-deploy/`
-- Configure your NAS web server to serve from this directory
+## Troubleshooting
 
-**Docker (Client-Only):**
-```bash
-./deploy-client.sh
-./start-client-only.sh
-```
+### Build Issues
 
-#### Full-Stack Deployment (Server-Enabled)
+**"Command not found" errors:**
+- Ensure Node.js 18+ is installed: `node --version`
+- Make sure you're in the project root directory
+- Try `npm install` to install dependencies
 
-**Docker Compose (Recommended):**
-```bash
-./deploy-server.sh
-./start-server.sh
-```
+**Permission errors on deployment scripts:**
+- Make scripts executable: `chmod +x deploy-*.sh start-*.sh`
 
-**Traditional VPS:**
-- Follow the traditional web server deployment instructions above
-- Ensure HTTPS is configured for OAuth functionality
-- Set up proper firewall rules for ports 80, 443, and 3000
+### OAuth Setup Issues
 
-## Security and Privacy
+**Google Drive authentication not working:**
+- Verify redirect URI exactly matches: `https://yourdomain.com/api/gdrive/callback`
+- Check that OAuth consent screen is configured
+- Ensure Google Drive API is enabled in your project
 
-### Data Storage and Privacy
+**Dropbox authentication not working:**
+- Verify redirect URI exactly matches: `https://yourdomain.com/api/dropbox/callback`
+- Check that required permissions are enabled in the Dropbox app
+- Ensure you submitted the permissions after enabling them
 
-The MIND Diet Tracker is designed with privacy as a core principle:
+### Runtime Issues
 
-#### Local Data Storage
-- **Default Behavior**: All data is stored locally on your device by default
-- **No Account Required**: You can use the app without creating any accounts
-- **No Data Transmission**: No personal data is sent to external servers unless you explicitly enable cloud sync
+**App loads but cloud sync unavailable:**
+- Check that `VITE_SERVER_FEATURES_ENABLED=true` in your `.env` file
+- Rebuild the application after changing environment variables
+- Verify the OAuth server is running (server-enabled deployments)
 
-#### Cloud Synchronization (Optional)
-- **Your Data, Your Control**: Cloud sync is completely optional and disabled by default
-- **Personal Cloud Storage**: If enabled, data is stored in your personal cloud account (Google Drive or Dropbox)
-- **Limited Access**: The app only accesses the specific app folder in your cloud account
-- **No Third-Party Access**: Data is never shared with third parties beyond your chosen cloud provider
+**PWA features not working:**
+- Ensure the app is served over HTTPS
+- Check browser compatibility (Chrome, Edge, Safari 16.4+)
+- Clear browser cache and try again
 
-#### OAuth Security
-- **Server-Side Token Exchange**: OAuth client secrets are never exposed to your browser
-- **Secure Token Storage**: Authentication tokens are stored locally and handled securely
-- **Automatic Token Refresh**: Tokens are automatically refreshed when needed
-- **No Persistent Server Storage**: The server does not store your data or tokens
-
-#### Privacy Features
-- **No Analytics**: The app does not collect usage analytics or tracking data
-- **No Advertising**: No ads or tracking scripts are included
-- **Open Source**: The complete source code is available for review
-- **Local Processing**: All data processing happens on your device
-
-### Security Considerations for Self-Hosting
-
-If you're self-hosting the application:
-
-#### HTTPS Requirements
-- **Production Requirement**: OAuth providers require HTTPS in production
-- **SSL Certificate**: Ensure you have a valid SSL certificate for your domain
-- **Secure Headers**: The application includes security headers for enhanced protection
-
-#### Environment Variables
-- **Secure Storage**: Store OAuth credentials securely in environment variables
-- **No Hardcoding**: Never hardcode sensitive credentials in the source code
-- **Access Control**: Limit access to your server and environment configuration
-
-#### Network Security
-- **Firewall Configuration**: Configure firewalls to allow only necessary ports
-- **Regular Updates**: Keep your server and dependencies updated
-- **Monitoring**: Monitor server logs for unusual activity
-
-## Troubleshooting Installation Issues
-
-### PWA Not Installing
-
-- Ensure you're using a compatible browser (Chrome, Edge, Safari 16.4+)
-- Make sure the site is served over HTTPS
-- Check if your device supports PWAs
-
-### OAuth Authentication Issues
-
-- Verify all environment variables are correctly set
-- Ensure your domain is properly configured in the OAuth provider settings
-- Check that redirect URIs match exactly (including protocol and path)
-- Verify the server is running and accessible
-- Check server logs for detailed error messages
-
-### Cloud Sync Not Working
-
-- Verify API credentials are correctly entered in environment variables
-- Check browser console for any authentication errors
-- Ensure redirect URIs are correctly configured in the developer consoles
-- Test authentication flow to see specific error messages
-- Verify the OAuth server is running and accessible
-
-### App Data Not Persisting
-
-- Check if your browser is in private/incognito mode
-- Ensure browser settings allow local storage and IndexedDB
+**Data not persisting:**
+- Ensure you're not in private/incognito mode
 - Check available storage space on your device
+- Verify browser settings allow local storage
 
 ### Docker Issues
 
-- Ensure Docker and Docker Compose are properly installed
-- Check that all environment variables are set in the `.env` file
-- Verify the domain is accessible and HTTPS is configured
-- Check Docker logs: `docker-compose logs server`
+**Container won't start:**
+- Check that all environment variables are set in `.env`
+- Verify Docker and Docker Compose are installed
+- Check logs: `docker-compose logs`
 
-### Traditional Server Issues
+**Can't access the app:**
+- Verify your domain DNS is pointing to your server
+- Check firewall settings (ports 80, 443)
+- Ensure SSL certificate is valid
 
-- Ensure Node.js version 18 or higher is installed
-- Verify the server is running: `npm start` in the server directory
-- Check that the web server proxy configuration is correct
-- Verify firewall settings allow the server port
+## Security Considerations
 
+**Production Deployment:**
+- Always use HTTPS in production (required for OAuth and PWA features)
+- Keep your OAuth credentials secure and never commit them to version control
+- Use environment variables for all sensitive configuration
+- Regularly update dependencies: `npm audit` and `npm update`
+
+**OAuth Security:**
+- Restrict OAuth redirect URIs to your exact domain
+- Use the principle of least privilege for API permissions
+- Monitor your cloud provider's API usage for unusual activity
+
+**Server Security:**
+- Keep your server and dependencies updated
+- Use a firewall to restrict access to necessary ports only
+- Monitor server logs for unusual activity
+- Consider using a reverse proxy like nginx for additional security
