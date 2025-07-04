@@ -1,4 +1,4 @@
-## Installation Guide
+## How to Install the Application
 
 This guide provides complete instructions for installing and setting up the MIND Diet Tracker application.
 
