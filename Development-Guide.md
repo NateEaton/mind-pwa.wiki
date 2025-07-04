@@ -1,4 +1,4 @@
-# Contributing to the MIND Diet Tracker
+## Contributing to the MIND Diet Tracker
 
 This guide provides information for developers who want to contribute to or modify the MIND Diet Tracker PWA.
 

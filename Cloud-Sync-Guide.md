@@ -1,4 +1,4 @@
-# Using the Cloud for Cross-device Synchronization
+## Using the Cloud for Cross-device Synchronization
 
 This guide explains how to use cloud synchronization to access your MIND Diet tracking data across multiple devices.
 

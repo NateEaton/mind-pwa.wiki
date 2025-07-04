@@ -1,4 +1,4 @@
-# Understanding the MIND Diet Tracker Architecture
+## Understanding the MIND Diet Tracker Architecture
 
 This document provides technical details about the MIND Diet Tracker PWA for developers who want to understand, modify, or extend the application.
 
